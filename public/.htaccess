@@ -1,0 +1,106 @@
+# ============================================================
+# CruisePort Guide – STRATO Apache (.htaccess)
+# Wird beim Build automatisch nach out/.htaccess kopiert.
+# ============================================================
+
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # --- 1) HTTPS erzwingen (X-Forwarded-Proto nur hinter vertrauenswürdigem Strato-Proxy;
+  #        bei eigenem Apache ohne Reverse Proxy die X-Forwarded-Proto-Zeile entfernen) ---
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # --- 2) Sprachweiche nur für die Startseite "/" ---
+  # a) Vom Nutzer gewähltes Sprach-Cookie hat Vorrang
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP_COOKIE} (^|;\s*)lang=(de|en|fr|es|zh|ja|ru)(;|$) [NC]
+  RewriteRule ^$ /%2/ [R=302,L]
+
+  # b) Accept-Language des Browsers (Reihenfolge = Priorität der Treffer)
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} ^de [NC]
+  RewriteRule ^$ /de/ [R=302,L]
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} ^fr [NC]
+  RewriteRule ^$ /fr/ [R=302,L]
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} ^es [NC]
+  RewriteRule ^$ /es/ [R=302,L]
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} ^zh [NC]
+  RewriteRule ^$ /zh/ [R=302,L]
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} ^ja [NC]
+  RewriteRule ^$ /ja/ [R=302,L]
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} ^ru [NC]
+  RewriteRule ^$ /ru/ [R=302,L]
+  # c) Standard: Englisch
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} !^(de|fr|es|zh|ja|ru) [NC]
+  RewriteRule ^$ /en/ [R=302,L]
+
+  # --- 3) Ordner ohne abschließenden Slash -> mit Slash (trailingSlash: true) ---
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+</IfModule>
+
+# Antwort hängt von Accept-Language/Cookie ab
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} == '/'">
+    Header append Vary "Accept-Language, Cookie"
+    Header set Cache-Control "no-cache"
+  </If>
+</IfModule>
+
+# --- Komprimierung: Brotli (falls verfügbar) + Gzip ---
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml application/xml application/json application/javascript text/javascript image/svg+xml application/ld+json
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/json application/javascript text/javascript image/svg+xml application/ld+json
+</IfModule>
+
+# --- Caching: 24h für HTML & Daten (passt zum 24h-Update), lang für gehashte Assets ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 day"
+  ExpiresByType text/html "access plus 1 day"
+  ExpiresByType application/xml "access plus 1 day"
+  ExpiresByType text/plain "access plus 1 day"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+
+  # Sicherheits-Header
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  # CSP für statischen Next.js-Export (erlaubt ausschließlich eigene Assets, blockiert Fremdskripte/-Frames/-Objekte)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+</IfModule>
+
+# --- Fehlerseite ---
+ErrorDocument 404 /404.html

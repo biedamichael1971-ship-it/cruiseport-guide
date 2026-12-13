@@ -1,0 +1,121 @@
+name: Deploy to GitHub Pages (24h Sync)
+
+on:
+  push:
+    branches: ['main']
+  schedule:
+    - cron: '0 2 * * *' # täglich 02:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://www.ambergsulzbach.de' }}
+      NEXT_PUBLIC_GYG_PARTNER_ID: ${{ secrets.NEXT_PUBLIC_GYG_PARTNER_ID }}
+      NEXT_PUBLIC_VIATOR_PARTNER_ID: ${{ secrets.NEXT_PUBLIC_VIATOR_PARTNER_ID }}
+      NEXT_PUBLIC_VIATOR_MCID: ${{ secrets.NEXT_PUBLIC_VIATOR_MCID }}
+      NEXT_PUBLIC_CRUISE_AIDA_URL: ${{ secrets.NEXT_PUBLIC_CRUISE_AIDA_URL }}
+      NEXT_PUBLIC_CRUISE_TUI_URL: ${{ secrets.NEXT_PUBLIC_CRUISE_TUI_URL }}
+      NEXT_PUBLIC_CRUISE_MSC_URL: ${{ secrets.NEXT_PUBLIC_CRUISE_MSC_URL }}
+      NEXT_PUBLIC_CRUISE_COSTA_URL: ${{ secrets.NEXT_PUBLIC_CRUISE_COSTA_URL }}
+      NEXT_PUBLIC_CRUISE_RCI_URL: ${{ secrets.NEXT_PUBLIC_CRUISE_RCI_URL }}
+      NEXT_PUBLIC_CRUISE_NCL_URL: ${{ secrets.NEXT_PUBLIC_CRUISE_NCL_URL }}
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Übersetzungs-Cache (SHA-256-Hash-Check) zwischen den Läufen behalten
+      - name: Restore translation cache
+        uses: actions/cache@v4
+        with:
+          path: data/generated/translation-cache.json
+          key: translation-cache-${{ github.run_id }}
+          restore-keys: translation-cache-
+
+      # 1) 24h-Data-Sync: Google Places, Liegezeiten, Ausflüge, DeepL, Supabase.
+      #    Fehlende Keys => automatischer Beta-Fallback (kein Abbruch).
+      - name: 24h data sync
+        run: npm run sync
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          DEEPL_PLAN: ${{ secrets.DEEPL_PLAN }}
+          VIATOR_API_KEY: ${{ secrets.VIATOR_API_KEY }}
+          GYG_API_KEY: ${{ secrets.GYG_API_KEY }}
+          PORT_CALLS_API_URL: ${{ secrets.PORT_CALLS_API_URL }}
+          PORT_CALLS_API_KEY: ${{ secrets.PORT_CALLS_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      # 2) Statische Seite bauen (out/ inkl. CNAME, .nojekyll, sitemap.xml, robots.txt, llms.txt)
+      - name: Build static site
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f out/index.html
+          test -f out/CNAME
+          test -f out/.nojekyll
+          test -f out/sitemap.xml
+          test -f out/llms.txt
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://www.ambergsulzbach.de' }}
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+    steps:
+      - name: Check IndexNow key
+        id: check
+        run: echo "enabled=$([ -n "$INDEXNOW_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.check.outputs.enabled == 'true'
+      - name: IndexNow ping
+        if: steps.check.outputs.enabled == 'true'
+        run: npm run indexnow
+        continue-on-error: true

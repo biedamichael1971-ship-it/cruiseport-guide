@@ -1,0 +1,273 @@
+import type { Loc } from '../lib/types';
+
+type LT = [en: string, de: string];
+const l = ([en, de]: LT): Loc => ({ en, de });
+
+export interface PracticalInfo {
+  centerDist: Loc;
+  transfer: Loc;
+  bestTime: Loc;
+  language: Loc;
+  entry: Loc;
+  luggage: Loc;
+  accessibility: Loc;
+}
+
+const p = (
+  centerDist: LT,
+  transfer: LT,
+  bestTime: LT,
+  language: LT,
+  entry: LT,
+  luggage: LT,
+  accessibility: LT,
+): PracticalInfo => ({
+  centerDist: l(centerDist),
+  transfer: l(transfer),
+  bestTime: l(bestTime),
+  language: l(language),
+  entry: l(entry),
+  luggage: l(luggage),
+  accessibility: l(accessibility),
+});
+
+const SCHENGEN: LT = [
+  'Schengen area (EU ID card or passport; check your cruise line’s entry rules).',
+  'Schengen-Raum (EU-Personalausweis oder Reisepass; Einreisehinweise der Reederei prüfen).',
+];
+const EU_ACCESS: LT = [
+  'Modern cruise terminals with elevators and ramps; central sidewalks are mostly accessible (watch for cobblestones in old quarters).',
+  'Moderne Terminals mit Aufzügen und Rampen; Zentrum überwiegend barrierefrei (Kopfsteinpflaster in Altstädten beachten).',
+];
+const US_ENTRY: LT = [
+  'Passport and ESTA/visa required for non-US travellers; check US entry rules in advance.',
+  'Reisepass sowie ESTA oder Visum für Nicht-US-Bürger erforderlich; US-Einreisebestimmungen vorab prüfen.',
+];
+
+export const PRACTICAL_INFO: Record<string, PracticalInfo> = {
+  barcelona: p(
+    ['Approx. 2–3 km from Moll Adossat to the Columbus Monument / La Rambla.', 'Ca. 2–3 km von Moll Adossat bis zum Kolumbus-Denkmal / La Rambla.'],
+    ['Port shuttle bus (Cruise Bus T3) or taxi to Plaza Colón; World Trade Center berths are within walking distance.', 'Hafen-Shuttlebus (Cruise Bus T3) oder Taxi zur Plaza Colón; World Trade Center liegt in Laufweite.'],
+    ['April–June and September–October for mild weather; cruises operate year-round.', 'April–Juni und September–Oktober für mildes Wetter; Kreuzfahrten ganzjährig.'],
+    ['Spanish & Catalan', 'Spanisch & Katalanisch'],
+    SCHENGEN,
+    ['Lockers and luggage services near Estació de Sants, Plaça de Catalunya and the waterfront.', 'Schließfächer und Gepäckservices rund um Estació de Sants, Plaça de Catalunya und am Hafen.'],
+    EU_ACCESS,
+  ),
+  'civitavecchia-rome': p(
+    ['Civitavecchia centre: approx. 1 km; Rome city centre: approx. 80 km.', 'Zentrum Civitavecchia: ca. 1 km; Zentrum Rom: ca. 80 km.'],
+    ['Free port shuttle to the port gate (Largo della Pace), then walk or bus to Civitavecchia station for regional trains to Rome.', 'Kostenloser Hafen-Shuttle zum Hafenausgang (Largo della Pace), von dort zu Fuß oder per Bus zum Bahnhof für Züge nach Rom.'],
+    ['April–June and September–October; July–August can be very hot in Rome.', 'April–Juni und September–Oktober; Juli–August in Rom oft sehr heiß.'],
+    ['Italian', 'Italienisch'],
+    SCHENGEN,
+    ['Luggage storage available near Civitavecchia station and Roma Termini.', 'Gepäckaufbewahrung nahe Bahnhof Civitavecchia und Roma Termini verfügbar.'],
+    ['Port shuttles and main stations have step-free access; ancient sites in Rome have uneven ground.', 'Hafen-Shuttles und Hauptbahnhöfe meist stufenfrei; antike Stätten in Rom teils uneben.'],
+  ),
+  venice: p(
+    ['Marittima terminal to Piazzale Roma: approx. 1 km; Porto Marghera: approx. 12 km.', 'Terminal Marittima bis Piazzale Roma: ca. 1 km; Porto Marghera: ca. 12 km.'],
+    ['People Mover, vaporetto water bus or cruise-line shuttle depending on berth.', 'People Mover, Vaporetto-Wasserbus oder Reederei-Shuttle je nach Liegeplatz.'],
+    ['April–June and September–October; winter months can bring acqua alta (high water).', 'April–Juni und September–Oktober; im Winterhalbjahr gelegentlich Hochwasser (Acqua alta).'],
+    ['Italian', 'Italienisch'],
+    SCHENGEN,
+    ['Left-luggage offices at Piazzale Roma and Venezia Santa Lucia station.', 'Gepäckaufbewahrung am Piazzale Roma und am Bahnhof Venezia Santa Lucia.'],
+    ['Many bridges have steps; vaporetti and main squares are step-free with ramps.', 'Viele Brücken haben Stufen; Vaporetti und Hauptplätze bieten Rampen.'],
+  ),
+  'piraeus-athens': p(
+    ['Piraeus centre: approx. 1–2 km; Athens Acropolis: approx. 10–12 km.', 'Zentrum Piräus: ca. 1–2 km; Athener Akropolis: ca. 10–12 km.'],
+    ['Metro line M1 from Piraeus station, hop-on buses, or taxi to central Athens.', 'Metro-Linie M1 ab Bahnhof Piräus, Sightseeing-Busse oder Taxi ins Athener Zentrum.'],
+    ['April–June and September–October; summer temperatures regularly exceed 32 °C.', 'April–Juni und September–Oktober; im Sommer oft über 32 °C.'],
+    ['Greek', 'Griechisch'],
+    SCHENGEN,
+    ['Luggage storage shops near Piraeus port gates and Monastiraki.', 'Gepäckaufbewahrung in Shops nahe den Hafentoren von Piräus und Monastiraki.'],
+    ['Modern metro stations have lifts; the Acropolis offers a slope lift for wheelchair users.', 'Moderne Metro-Stationen haben Aufzüge; die Akropolis verfügt über einen Schrägaufzug.'],
+  ),
+  dubrovnik: p(
+    ['Gruž cruise port to Old Town (Pile Gate): approx. 3 km.', 'Kreuzfahrthafen Gruž bis Altstadt (Pile-Tor): ca. 3 km.'],
+    ['Local buses (lines 1A, 1B, 3) every few minutes or taxi from the terminal.', 'Linienbusse (1A, 1B, 3) im dichten Takt oder Taxi direkt ab Terminal.'],
+    ['May–June and September–October; peak summer is warm and busy.', 'Mai–Juni und September–Oktober; im Hochsommer warm und stark besucht.'],
+    ['Croatian', 'Kroatisch'],
+    SCHENGEN,
+    ['Luggage storage available near Gruž bus station and Pile Gate.', 'Gepäckaufbewahrung nahe Busbahnhof Gruž und am Pile-Tor.'],
+    ['Old Town main promenade (Stradun) is flat; side alleys and city walls have many steps.', 'Hauptstraße Stradun ist eben; Seitengassen und Stadtmauer haben viele Stufen.'],
+  ),
+  marseille: p(
+    ['Joliette / Cap Janet cruise terminal to Vieux-Port: approx. 5–7 km.', 'Kreuzfahrtterminal Joliette / Cap Janet bis Vieux-Port: ca. 5–7 km.'],
+    ['Port shuttle (seasonal), public bus 35 + tram/metro, or taxi.', 'Hafen-Shuttle (saisonal), Bus 35 mit Anschluss an Tram/Metro oder Taxi.'],
+    ['May–October; Mistral winds can occur year-round.', 'Mai–Oktober; der Mistral-Wind kann ganzjährig auftreten.'],
+    ['French', 'Französisch'],
+    SCHENGEN,
+    ['Lockers at Marseille Saint-Charles station and partner shops near Vieux-Port.', 'Schließfächer am Bahnhof Saint-Charles und Partnershops nahe Vieux-Port.'],
+    EU_ACCESS,
+  ),
+  naples: p(
+    ['Stazione Marittima sits directly in the city centre (approx. 500 m to Piazza del Plebiscito).', 'Die Stazione Marittima liegt direkt im Zentrum (ca. 500 m zur Piazza del Plebiscito).'],
+    ['Walk straight into the historic centre; regional trains to Pompeii depart from Porta Nolana / Garibaldi.', 'Zu Fuß direkt in die Altstadt; Züge nach Pompeji fahren ab Porta Nolana / Garibaldi.'],
+    ['April–June and September–October; mild winters.', 'April–Juni und September–Oktober; milde Winter.'],
+    ['Italian', 'Italienisch'],
+    SCHENGEN,
+    ['Luggage storage at Stazione Marittima and Napoli Centrale.', 'Gepäckaufbewahrung in der Stazione Marittima und am Hauptbahnhof Napoli Centrale.'],
+    ['Flat waterfront promenade; historic alleys have uneven stone paving.', 'Flache Uferpromenade; historische Gassen mit unebenem Steinpflaster.'],
+  ),
+  valletta: p(
+    ['Valletta Waterfront to Upper Barrakka / Old Town: approx. 800 m.', 'Valletta Waterfront bis Upper Barrakka / Altstadt: ca. 800 m.'],
+    ['Short walk plus Barrakka Lift up to the gardens and pedestrian centre.', 'Kurzer Fußweg und mit dem Barrakka-Lift direkt hinauf in die Oberstadt.'],
+    ['April–November; warm, sunny Mediterranean climate.', 'April–November; warmes, sonniges Mittelmeerklima.'],
+    ['Maltese & English', 'Maltesisch & Englisch'],
+    SCHENGEN,
+    ['Luggage storage available at Valletta Waterfront and near the bus terminus.', 'Gepäckaufbewahrung an der Valletta Waterfront und nahe dem Busbahnhof.'],
+    ['Barrakka Lift provides step-free access between harbour level and upper town.', 'Der Barrakka-Lift bietet stufenfreien Zugang zwischen Hafenebene und Oberstadt.'],
+  ),
+  lisbon: p(
+    ['Santa Apolónia / Jardim do Tabaco: approx. 1 km to Praça do Comércio; Alcântara: approx. 4 km.', 'Santa Apolónia / Jardim do Tabaco: ca. 1 km zur Praça do Comércio; Alcântara: ca. 4 km.'],
+    ['Walk from Santa Apolónia; from Alcântara take CP train, bus 728 or taxi.', 'Ab Santa Apolónia zu Fuß; ab Alcântara per Vorortzug, Bus 728 oder Taxi.'],
+    ['April–October; mild Atlantic climate with breezes.', 'April–Oktober; mildes Atlantikklima mit frischer Brise.'],
+    ['Portuguese', 'Portugiesisch'],
+    SCHENGEN,
+    ['Lockers at Santa Apolónia station and Rossio/Cais do Sodré.', 'Schließfächer an den Bahnhöfen Santa Apolónia, Rossio und Cais do Sodré.'],
+    ['Waterfront districts (Baixa, Belém) are flat; Alfama and Bairro Alto are steep.', 'Uferviertel (Baixa, Belém) sind eben; Alfama und Bairro Alto sehr hügelig.'],
+  ),
+  southampton: p(
+    ['Ocean & City Cruise Terminals to city centre: approx. 1–1.5 km.', 'Ocean & City Cruise Terminal bis Stadtzentrum: ca. 1–1,5 km.'],
+    ['Walk or short taxi ride; Southampton Central railway station is approx. 1.5–2.5 km away.', 'Zu Fuß oder kurze Taxifahrt; der Bahnhof Southampton Central liegt ca. 1,5–2,5 km entfernt.'],
+    ['May–September for Northern Europe & British Isles itineraries.', 'Mai–September für Nordeuropa- und Britische-Inseln-Routen.'],
+    ['English', 'Englisch'],
+    ['Valid passport required (UK ETA rules may apply depending on nationality).', 'Gültiger Reisepass erforderlich (je nach Staatsangehörigkeit UK-ETA-Pflicht prüfen).'],
+    ['Luggage storage services near Southampton Central and port terminals.', 'Gepäckaufbewahrung nahe Southampton Central und an den Hafenterminals.'],
+    ['Fully accessible terminals, level pavements in the shopping centre and accessible taxis.', 'Barrierefreie Terminals, ebene Wege in der Innenstadt und rollstuhlgerechte Taxis.'],
+  ),
+  hamburg: p(
+    ['HafenCity: approx. 1 km to Rathaus; Altona: approx. 4 km; Steinwerder: approx. 5 km (across the Elbe).', 'HafenCity: ca. 1 km zum Rathaus; Altona: ca. 4 km; Steinwerder: ca. 5 km (südlich der Elbe).'],
+    ['U4 / walk from HafenCity; S-Bahn/Ferry 62 from Altona; shuttle/taxi/ferry from Steinwerder.', 'U4 / Fußweg ab HafenCity; S-Bahn/Fähre 62 ab Altona; Shuttle/Taxi/Fähre ab Steinwerder.'],
+    ['May–September for main cruise season; winter cruises run year-round.', 'Mai–September Haupt-Kreuzfahrtsaison; Winterabfahrten ganzjährig.'],
+    ['German', 'Deutsch'],
+    SCHENGEN,
+    ['Lockers at Hamburg Hauptbahnhof and Altona station.', 'Schließfächer am Hamburger Hauptbahnhof und am Bahnhof Altona.'],
+    ['Terminals, U-Bahn stations and HVV ferries are largely step-free.', 'Terminals, viele U-Bahn-Stationen und HVV-Fähren sind weitgehend stufenfrei.'],
+  ),
+  copenhagen: p(
+    ['Langelinie Quay to Nyhavn: approx. 2.5 km; Oceankaj: approx. 7 km.', 'Langelinie Quay bis Nyhavn: ca. 2,5 km; Oceankaj: ca. 7 km.'],
+    ['Walk or metro M3/M4 from Østerport/Orientkaj; shuttle bus or bus 25/27 from Oceankaj.', 'Zu Fuß oder Metro M3/M4 ab Østerport/Orientkaj; Shuttlebus oder Bus 25/27 ab Oceankaj.'],
+    ['May–September for Baltic and Norwegian fjord cruises.', 'Mai–September für Ostsee- und Norwegen-Kreuzfahrten.'],
+    ['Danish (English widely spoken)', 'Dänisch (Englisch weit verbreitet)'],
+    SCHENGEN,
+    ['Lockers at København H (Central Station) and Østerport.', 'Schließfächer am Hauptbahnhof København H und in Østerport.'],
+    ['Very flat city with step-free metro stations and wide pavements.', 'Sehr flache Stadt mit stufenfreien Metro-Stationen und breiten Gehwegen.'],
+  ),
+  rotterdam: p(
+    ['Wilhelminapier cruise terminal to city centre: approx. 1.5–2 km.', 'Terminal Wilhelminapier bis Innenstadt: ca. 1,5–2 km.'],
+    ['Metro (Wilhelminaplein), tram, water taxi or walk across the Erasmus Bridge.', 'Metro (Wilhelminaplein), Tram, Wassertaxi oder zu Fuß über die Erasmusbrücke.'],
+    ['April–October; year-round North Sea departures.', 'April–Oktober; ganzjährige Nordsee-Abfahrten.'],
+    ['Dutch (English widely spoken)', 'Niederländisch (Englisch weit verbreitet)'],
+    SCHENGEN,
+    ['Lockers at Rotterdam Centraal station.', 'Schließfächer am Bahnhof Rotterdam Centraal.'],
+    ['Modern, flat city centre and step-free metro/tram network.', 'Modernes, ebenes Stadtzentrum und barrierefreies Metro-/Tramnetz.'],
+  ),
+  tallinn: p(
+    ['Old City Harbour (Vanasadam) to Town Hall Square: approx. 1 km.', 'Old City Harbour (Vanasadam) bis Rathausplatz: ca. 1 km.'],
+    ['Easy 15-minute walk straight into the medieval Old Town or short taxi ride.', 'Bequemer 15-Minuten-Fußweg direkt in die Altstadt oder kurze Taxifahrt.'],
+    ['May–September for Baltic cruises.', 'Mai–September für Ostsee-Kreuzfahrten.'],
+    ['Estonian (English & Finnish widely spoken)', 'Estnisch (Englisch weit verbreitet)'],
+    SCHENGEN,
+    ['Luggage lockers in Terminal A/D and Balti Jaam station.', 'Gepäckschließfächer in Terminal A/D und am Bahnhof Balti Jaam.'],
+    ['Harbour promenade is flat; Toompea Hill and Old Town have steep cobblestones.', 'Hafenpromenade ist eben; Domberg und Altstadt haben steiles Kopfsteinpflaster.'],
+  ),
+  stockholm: p(
+    ['Stadsgården to Gamla Stan: approx. 1.5 km; Frihamnen: approx. 4 km.', 'Stadsgården bis Gamla Stan: ca. 1,5 km; Frihamnen: ca. 4 km.'],
+    ['Walk from Stadsgården; bus 76 / metro / ferry from Frihamnen; train/bus from Nynäshamn.', 'Zu Fuß ab Stadsgården; Bus 76 / Metro / Fähre ab Frihamnen; Zug/Bus ab Nynäshamn.'],
+    ['May–September; long summer daylight hours.', 'Mai–September; lange Sommertage.'],
+    ['Swedish (English widely spoken)', 'Schwedisch (Englisch weit verbreitet)'],
+    SCHENGEN,
+    ['Lockers at Stockholm Centralstation and Viking Line/Stadsgården terminal.', 'Schließfächer am Hauptbahnhof Stockholm Central und am Terminal Stadsgården.'],
+    ['Modern public transport and museums with lifts; Gamla Stan has cobblestones.', 'Moderner ÖPNV und Museen mit Aufzügen; Gamla Stan mit Kopfsteinpflaster.'],
+  ),
+  reykjavik: p(
+    ['Skarfabakki terminal to downtown: approx. 4 km; Old Harbour: approx. 500 m.', 'Terminal Skarfabakki bis Innenstadt: ca. 4 km; Alter Hafen: ca. 500 m.'],
+    ['Cruise shuttle bus, Strætó city bus or taxi from Skarfabakki.', 'Reederei-Shuttle, Stadtbus Strætó oder Taxi ab Skarfabakki.'],
+    ['May–September for mildest weather and midnight sun; winter for northern lights.', 'Mai–September für mildes Wetter und Mitternachtssonne; Winter für Polarlichter.'],
+    ['Icelandic (English widely spoken)', 'Isländisch (Englisch weit verbreitet)'],
+    SCHENGEN,
+    ['Lockers at BSÍ Bus Terminal and Harpa / downtown.', 'Schließfächer am BSÍ-Busterminal und in der Innenstadt.'],
+    ['Downtown streets and major attractions like Harpa and Hallgrímskirkja are accessible.', 'Innenstadt und Hauptsehenswürdigkeiten wie Harpa und Hallgrímskirkja sind zugänglich.'],
+  ),
+  miami: p(
+    ['PortMiami to Downtown Miami: approx. 2 km; South Beach: approx. 7 km.', 'PortMiami bis Downtown Miami: ca. 2 km; South Beach: ca. 7 km.'],
+    ['Taxi, Uber/Lyft or free Miami Trolley from the port bridge.', 'Taxi, Uber/Lyft oder kostenloser Miami Trolley ab Hafenbrücke.'],
+    ['November–April (dry season); cruises run year-round.', 'November–April (Trockenzeit); Kreuzfahrten ganzjährig.'],
+    ['English & Spanish', 'Englisch & Spanisch'],
+    US_ENTRY,
+    ['Luggage storage services in Downtown Miami and near Bayside Marketplace.', 'Gepäckaufbewahrung in Downtown Miami und nahe Bayside Marketplace.'],
+    ['ADA-compliant US terminals, buses and public spaces.', 'ADA-konforme US-Terminals, Busse und öffentliche Einrichtungen.'],
+  ),
+  'port-everglades': p(
+    ['Port Everglades to Fort Lauderdale Downtown / Beach: approx. 4–5 km.', 'Port Everglades bis Fort Lauderdale Downtown / Strand: ca. 4–5 km.'],
+    ['Taxi or Uber/Lyft directly from the terminal (walking inside the cargo/cruise port is restricted).', 'Taxi oder Uber/Lyft direkt ab Terminal (Fußwege im Hafengelände sind eingeschränkt).'],
+    ['November–April (dry season); year-round Caribbean departures.', 'November–April (Trockenzeit); ganzjährige Karibik-Abfahrten.'],
+    ['English & Spanish', 'Englisch & Spanisch'],
+    US_ENTRY,
+    ['Luggage storage services near Fort Lauderdale Airport (FLL) and downtown.', 'Gepäckaufbewahrung nahe Flughafen Fort Lauderdale (FLL) und Downtown.'],
+    ['ADA-compliant US terminals and Water Taxi docks.', 'ADA-konforme US-Terminals und Water-Taxi-Anleger.'],
+  ),
+  cozumel: p(
+    ['Punta Langosta: right in San Miguel; International Pier / Puerta Maya: approx. 4–5 km south.', 'Punta Langosta: direkt in San Miguel; International Pier / Puerta Maya: ca. 4–5 km südlich.'],
+    ['Fixed-rate taxis wait right outside all three piers.', 'Taxis mit Festpreisen stehen direkt vor allen drei Piers bereit.'],
+    ['November–April (dry, sunny); June–November is warmer with hurricane-season watch.', 'November–April (trocken, sonnig); Juni–November wärmer (Hurrikan-Saison beachten).'],
+    ['Spanish (English widely spoken in tourist areas)', 'Spanisch (Englisch in Touristenzonen verbreitet)'],
+    ['Passport required; check Mexico/cruise-line entry rules.', 'Reisepass erforderlich; Einreisehinweise der Reederei für Mexiko prüfen.'],
+    ['Limited storage at piers; most day guests leave luggage on board.', 'Begrenzte Aufbewahrung an den Piers; Tagesgäste lassen Gepäck meist an Bord.'],
+    ['Piers and waterfront promenade are flat; beaches and ruins vary in accessibility.', 'Piers und Promenade sind eben; Strände und Ruinen unterschiedlich zugänglich.'],
+  ),
+  nassau: p(
+    ['Prince George Wharf opens directly onto downtown Bay Street (approx. 200 m).', 'Der Prince George Wharf mündet direkt in die Bay Street im Zentrum (ca. 200 m).'],
+    ['Walk straight into downtown Nassau, or take a taxi / water taxi to Paradise Island.', 'Direkt zu Fuß ins Zentrum von Nassau oder per Taxi / Wassertaxi nach Paradise Island.'],
+    ['December–April (dry, pleasant); year-round departures.', 'Dezember–April (trocken, angenehm); ganzjährige Anläufe.'],
+    ['English', 'Englisch'],
+    ['Passport required; check Bahamas entry rules.', 'Reisepass erforderlich; Einreisebestimmungen der Bahamas prüfen.'],
+    ['Most passengers keep luggage on the ship; limited private storage downtown.', 'Gepäck bleibt meist an Bord; wenige private Schließfächer im Zentrum.'],
+    ['Modernised Nassau Cruise Port has flat walkways; older sidewalks downtown can be narrow.', 'Der modernisierte Cruise Port hat ebene Wege; ältere Bürgersteige im Zentrum teils schmal.'],
+  ),
+  'new-york': p(
+    ['Manhattan Terminal: Midtown West (approx. 1.5 km to Times Square); Brooklyn / Cape Liberty: approx. 8–12 km.', 'Manhattan Terminal: Midtown West (ca. 1,5 km bis Times Square); Brooklyn / Cape Liberty: ca. 8–12 km.'],
+    ['Walk, subway or taxi from Manhattan Terminal; NYC Ferry, subway or taxi from Brooklyn.', 'Zu Fuß, Subway oder Taxi ab Manhattan Terminal; NYC Ferry, Subway oder Taxi ab Brooklyn.'],
+    ['April–November for Bermuda, Canada/New England and transatlantic sailings.', 'April–November für Bermuda-, Kanada/Neuengland- und Transatlantikrouten.'],
+    ['English', 'Englisch'],
+    US_ENTRY,
+    ['Luggage storage partners near Times Square, Penn Station and port terminals.', 'Gepäckaufbewahrung über Partner nahe Times Square, Penn Station und an den Terminals.'],
+    ['ADA-compliant terminals; many (not all) subway stations have elevators – check MTA map.', 'ADA-konforme Terminals; nicht alle Subway-Stationen haben Aufzüge – MTA-Plan prüfen.'],
+  ),
+  vancouver: p(
+    ['Canada Place terminal sits right in Downtown Vancouver.', 'Das Terminal Canada Place liegt direkt in Downtown Vancouver.'],
+    ['Walk directly into downtown / Gastown or take SkyTrain from Waterfront Station next door.', 'Direkt zu Fuß nach Downtown / Gastown oder per SkyTrain ab der benachbarten Waterfront Station.'],
+    ['May–September (Alaska cruise season).', 'Mai–September (Alaska-Kreuzfahrtsaison).'],
+    ['English & French', 'Englisch & Französisch'],
+    ['Passport and Canadian eTA (if arriving by air) required.', 'Reisepass und ggf. kanadische eTA (bei Fluganreise) erforderlich.'],
+    ['Luggage storage available directly inside Canada Place.', 'Gepäckaufbewahrung direkt im Terminal Canada Place verfügbar.'],
+    ['Fully accessible terminal, Seawall path and SkyTrain network.', 'Vollständig barrierefreies Terminal, Seawall-Weg und SkyTrain-Netz.'],
+  ),
+  sydney: p(
+    ['Overseas Passenger Terminal (Circular Quay): right in the centre; White Bay: approx. 6 km.', 'Overseas Passenger Terminal (Circular Quay): direkt im Zentrum; White Bay: ca. 6 km.'],
+    ['Walk from Circular Quay; ferry, shuttle or taxi from White Bay.', 'Zu Fuß ab Circular Quay; Fähre, Shuttle oder Taxi ab White Bay.'],
+    ['October–April (Australian spring & summer).', 'Oktober–April (australischer Frühling & Sommer).'],
+    ['English', 'Englisch'],
+    ['Passport and Australian visa/ETA required in advance.', 'Reisepass sowie australisches Visum / eVisitor / ETA vorab erforderlich.'],
+    ['Lockers and luggage services at Circular Quay and Central Station.', 'Schließfächer und Gepäckservices am Circular Quay und der Central Station.'],
+    ['Step-free Circular Quay promenade, ferries and trains.', 'Stufenfreie Promenade am Circular Quay sowie barrierefreie Fähren und Züge.'],
+  ),
+  singapore: p(
+    ['Marina Bay Cruise Centre: approx. 4 km to Marina Bay; HarbourFront: approx. 5 km.', 'Marina Bay Cruise Centre: ca. 4 km bis Marina Bay; HarbourFront: ca. 5 km.'],
+    ['MRT (Marina South Pier / HarbourFront) or metered taxi directly from the terminal.', 'MRT (Marina South Pier / HarbourFront) oder Taxi mit Taxameter direkt ab Terminal.'],
+    ['Year-round tropical climate; slightly drier February–April and June–August.', 'Ganzjährig tropisches Klima; etwas trockener Februar–April und Juni–August.'],
+    ['English, Malay, Mandarin & Tamil', 'Englisch, Malaiisch, Mandarin & Tamil'],
+    ['Passport (valid 6+ months) and SG Arrival Card required.', 'Reisepass (mind. 6 Monate gültig) sowie SG Arrival Card erforderlich.'],
+    ['Left-luggage counters inside both cruise terminals and Changi Airport.', 'Gepäckschalter in beiden Kreuzfahrtterminals sowie am Flughafen Changi.'],
+    ['Very high accessibility across terminals, MRT stations and attractions.', 'Sehr hohe Barrierefreiheit in Terminals, MRT-Stationen und Sehenswürdigkeiten.'],
+  ),
+  dubai: p(
+    ['Port Rashid: approx. 10 km to Downtown/Burj Khalifa; Dubai Harbour: approx. 20 km (near Marina).', 'Port Rashid: ca. 10 km bis Downtown/Burj Khalifa; Dubai Harbour: ca. 20 km (nahe Marina).'],
+    ['Metered taxis (RTA) or cruise shuttle buses; walking out of port gates is not advised.', 'Offizielle RTA-Taxis oder Shuttlebusse; Verlassen des Hafengeländes zu Fuß nicht üblich.'],
+    ['November–March (pleasant 22–28 °C); summer months exceed 40 °C.', 'November–März (angenehme 22–28 °C); im Sommer über 40 °C.'],
+    ['Arabic & English', 'Arabisch & Englisch'],
+    ['Passport (valid 6+ months); check visa requirements for your nationality.', 'Reisepass (mind. 6 Monate gültig); Visabestimmungen je Staatsangehörigkeit prüfen.'],
+    ['Luggage storage at terminals (seasonal) and major malls / Dubai Airport.', 'Gepäckaufbewahrung teils an den Terminals sowie in großen Malls und am Flughafen.'],
+    ['Modern terminals, Dubai Metro and shopping malls are wheelchair-friendly.', 'Moderne Terminals, Dubai Metro und Einkaufszentren sind sehr rollstuhlgerecht.'],
+  ),
+};
