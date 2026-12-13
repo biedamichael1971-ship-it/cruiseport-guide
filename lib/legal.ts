@@ -20,6 +20,14 @@ const PH = {
   resp: 'Michael Bieda, Forststraße 13, 92286 Rieden',
 };
 
+function currentMonthYear(locale: 'de-DE' | 'en-US'): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Berlin',
+  }).format(new Date());
+}
+
 const impressumDe: LegalDoc = {
   title: 'Impressum',
   sections: [
@@ -179,7 +187,10 @@ const datenschutzDe: LegalDoc = {
         'Diese Website nutzt aus Sicherheitsgründen eine SSL-/TLS-Verschlüsselung (erkennbar an „https://“ und dem Schloss-Symbol im Browser).',
       ],
     },
-    { h: '10. Aktualität', p: ['Stand: Beta-Version. Wir passen diese Erklärung bei Änderungen an Angebot oder Rechtslage an.'] },
+    {
+      h: '10. Aktualität',
+      p: [`Stand: ${currentMonthYear('de-DE')}. Wir passen diese Erklärung bei Änderungen an Angebot oder Rechtslage an.`],
+    },
   ],
 };
 
@@ -246,7 +257,10 @@ const datenschutzEn: LegalDoc = {
       h: '9. Data security',
       p: ['For security reasons this website uses SSL/TLS encryption (recognisable by “https://” and the padlock icon in your browser).'],
     },
-    { h: '10. Status', p: ['Status: beta version. We will update this policy when our services or the legal situation change.'] },
+    {
+      h: '10. Status',
+      p: [`Status: ${currentMonthYear('en-US')}. We will update this policy when our services or the legal situation change.`],
+    },
   ],
 };
 
