@@ -14,8 +14,8 @@ const PH = {
   name: 'Michael Bieda – Handel mit Elektro und Elektronik',
   street: 'Forststraße 13',
   city: '92286 Rieden',
-  mail: 'Speedy@gmx.net',
-  phone: '015788487107',
+  mail: 'webmaster@ambergsulzbach.de',
+  phone: '+49 157 88487107',
   vat: '',
   resp: 'Michael Bieda, Forststraße 13, 92286 Rieden',
 };
