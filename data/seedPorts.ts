@@ -1,3 +1,4 @@
+import { AIDA_RAW_PORTS } from './aidaPorts';
 import { PORT_GUIDES } from './portGuide';
 import { PRACTICAL_INFO } from './portPracticalInfo';
 import type { GoogleReview, Excursion, Place, Port, PortCall, RegionKey, Topic } from '../lib/types';
@@ -416,21 +417,28 @@ const RAW: RawPort[] = [
     tip: ['Visit the Romsdal Museum (one of Norway’s largest open-air folk museums), about a 15-minute walk from the pier.', 'Das Romsdalsmuseum (eines der größten Freilichtmuseen Norwegens) liegt nur etwa 15 Gehminuten vom Anleger entfernt.'],
     shop: ['Storgata & Roseby Shopping', 'Central promenade shops, Norwegian outdoor brands and cafés facing the Romsdalsfjord.', 'Geschäfte in der Storgata, norwegische Outdoor-Marken und Cafés direkt am Romsdalsfjord.'],
   },
+  ...AIDA_RAW_PORTS,
 ];
 
 const FLEET: Array<{ ship: string; line: string }> = [
-  { ship: 'MSC World Europa', line: 'MSC Cruises' },
+  { ship: 'AIDAcosma', line: 'AIDA Cruises' },
   { ship: 'AIDAnova', line: 'AIDA Cruises' },
+  { ship: 'AIDAprima', line: 'AIDA Cruises' },
+  { ship: 'AIDAperla', line: 'AIDA Cruises' },
+  { ship: 'AIDAbella', line: 'AIDA Cruises' },
+  { ship: 'AIDAluna', line: 'AIDA Cruises' },
+  { ship: 'AIDAdiva', line: 'AIDA Cruises' },
+  { ship: 'AIDAsol', line: 'AIDA Cruises' },
+  { ship: 'AIDAblu', line: 'AIDA Cruises' },
+  { ship: 'AIDAstella', line: 'AIDA Cruises' },
+  { ship: 'AIDAmar', line: 'AIDA Cruises' },
   { ship: 'Mein Schiff 6', line: 'TUI Cruises' },
+  { ship: 'MSC World Europa', line: 'MSC Cruises' },
   { ship: 'Costa Smeralda', line: 'Costa Cruises' },
   { ship: 'Symphony of the Seas', line: 'Royal Caribbean' },
   { ship: 'Norwegian Epic', line: 'Norwegian Cruise Line' },
   { ship: 'Celebrity Edge', line: 'Celebrity Cruises' },
   { ship: 'Queen Mary 2', line: 'Cunard' },
-  { ship: 'Carnival Celebration', line: 'Carnival Cruise Line' },
-  { ship: 'Disney Wish', line: 'Disney Cruise Line' },
-  { ship: 'Viking Star', line: 'Viking' },
-  { ship: 'Britannia', line: 'P&O Cruises' },
 ];
 
 const ETAS = ['06:00', '07:00', '08:00', '09:00', '07:30'];
@@ -441,12 +449,34 @@ function isoDay(base: Date, offset: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Wählt deterministisch einen realistischen nächsten Zielhafen in derselben Region (ohne den aktuellen Hafen). */
+function pickNextPort(
+  region: RegionKey | undefined,
+  currentSlug: string | undefined,
+  seed: number,
+): { nextPort?: string; nextPortSlug?: string } {
+  const sameRegion = region
+    ? RAW.filter((p) => p.region === region && p.slug !== currentSlug)
+    : [];
+  const pool = sameRegion.length > 0 ? sameRegion : RAW.filter((p) => p.slug !== currentSlug);
+  if (pool.length === 0) return {};
+  const target = pool[Math.abs(seed) % pool.length];
+  return { nextPort: target.name, nextPortSlug: target.slug };
+}
+
 /** Deterministische Beta-Platzhalter für Liegezeiten (isSample = true). */
-export function buildSampleCalls(portIndex: number, terminals: string[], now: Date): PortCall[] {
+export function buildSampleCalls(
+  portIndex: number,
+  terminals: string[],
+  now: Date,
+  region?: RegionKey,
+  currentSlug?: string,
+): PortCall[] {
   const calls: PortCall[] = [];
   for (let day = 0; day < 7; day++) {
     if ((day + portIndex) % 3 === 2) continue;
     const fleet = FLEET[(portIndex * 3 + day * 5) % FLEET.length];
+    const next = pickNextPort(region, currentSlug, portIndex * 7 + day * 3 + 1);
     calls.push({
       ship: fleet.ship,
       line: fleet.line,
@@ -454,6 +484,7 @@ export function buildSampleCalls(portIndex: number, terminals: string[], now: Da
       date: isoDay(now, day),
       eta: ETAS[(portIndex + day) % ETAS.length],
       etd: ETDS[(portIndex * 2 + day) % ETDS.length],
+      ...next,
       isSample: true,
     });
   }
@@ -526,7 +557,7 @@ export function buildSeedPorts(now: Date = new Date()): Port[] {
     features: [{ en: r.feature[0], de: r.feature[1] }],
     tips: [{ en: r.tip[0], de: r.tip[1] }],
     shops: [place(r.shop)],
-    calls: buildSampleCalls(index, r.terminals, now),
+    calls: buildSampleCalls(index, r.terminals, now, r.region, r.slug),
     reviews: buildSampleReviews(r.name),
     excursions: buildSampleExcursions(r.slug),
     mapsUri: mapsSearchUri(`${r.name} cruise terminal`),

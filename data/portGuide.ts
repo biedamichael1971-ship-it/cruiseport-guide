@@ -1,4 +1,5 @@
 import type { GuideSight, Mode, PortGuide, Route } from '../lib/types';
+import { AIDA_PORT_GUIDES } from './aidaPorts';
 
 /**
  * Stadtplan-Koordinaten, Anreise-Optionen, Geschichte & Verhaltensregeln je Hafen.
@@ -350,4 +351,6 @@ export const PORT_GUIDES: Record<string, PortGuide> = {
      ['Norway uses NOK; contactless Visa/Mastercard is accepted virtually everywhere.', 'Währung ist NOK; kontaktlose Visa-/Mastercard-Zahlung funktioniert praktisch überall.']],
     [sight('Atlanterhavsveien (Atlantic Ocean Road)', [63.0169, 7.3547], [['bus', 'Fram Bus 510 / Excursion Bus', 'Molde Trafikkterminal', 'Atlanterhavsveien', 65, 120, 450], ['taxi', '', 'Storkaia', 'Atlanterhavsveien (round trip)', 60, 1800, 2600]]),
      sight('Varden Viewpoint, Molde', [62.7495, 7.1361], [['walk', 'Forest path', 'Storkaia', 'Varden (407 m)', 60, 0, 0], ['taxi', '', 'Storkaia', 'Varden', 12, 220, 320]])]),
+
+  ...AIDA_PORT_GUIDES,
 };

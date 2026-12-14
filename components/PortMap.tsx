@@ -1,5 +1,6 @@
 import { dict, formatMoney, pick } from '../lib/i18n';
 import type { Lang, Port, Route } from '../lib/types';
+import InteractivePortMap, { type MapSightItem } from './InteractivePortMap';
 
 function mapsDirUrl(origin: string, destination: string, mode: 'walking' | 'transit' | 'driving'): string {
   const qs = new URLSearchParams({
@@ -20,35 +21,24 @@ function formatRoutePrice(route: Route, currency: string, lang: Lang): string | 
   return `${d.approxPrice} ${formatMoney(min, currency, lang)}–${formatMoney(max, currency, lang)}`;
 }
 
-interface ProjectedPoint {
-  x: number;
-  y: number;
+/** Haversine-Luftlinienentfernung in km. */
+function haversineKm([lat1, lon1]: [number, number], [lat2, lon2]: [number, number]): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function projectPoints(anchor: [number, number], sightCoords: Array<[number, number]>): ProjectedPoint[] {
-  const all = [anchor, ...sightCoords];
-  const cosLat = Math.cos((anchor[0] * Math.PI) / 180) || 1;
-  const raw = all.map(([lat, lng]) => ({ x: lng * cosLat, y: -lat }));
-
-  const xs = raw.map((p) => p.x);
-  const ys = raw.map((p) => p.y);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-
-  const spanX = maxX - minX || 0.01;
-  const spanY = maxY - minY || 0.01;
-
-  const padX = 75;
-  const padY = 46;
-  const width = 600 - padX * 2;
-  const height = 270 - padY * 2;
-
-  return raw.map((p) => ({
-    x: padX + ((p.x - minX) / spanX) * width,
-    y: padY + ((p.y - minY) / spanY) * height,
-  }));
+function formatDistance(km: number, lang: Lang): string {
+  if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m`;
+  const formatted = new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', {
+    maximumFractionDigits: km < 10 ? 1 : 0,
+  }).format(km);
+  return `${formatted} km`;
 }
 
 export default function PortMap({ port, lang }: { port: Port; lang: Lang }) {
@@ -56,97 +46,57 @@ export default function PortMap({ port, lang }: { port: Port; lang: Lang }) {
   if (!guide) return null;
 
   const d = dict(lang);
-  const points = projectPoints(
-    guide.anchor,
-    guide.sights.map((s) => s.ll),
-  );
-  const terminalPt = points[0];
-  const sightPts = points.slice(1);
+
+  const mapSights: MapSightItem[] = port.sights
+    .map((sight, idx) => {
+      const gs = guide.sights[idx];
+      if (!gs) return null;
+      const distKm = haversineKm(guide.anchor, gs.ll);
+      const firstRoute = gs.routes[0];
+      const quickRouteSummary = firstRoute
+        ? `${d.modes[firstRoute.mode]} · ${d.approxPrice} ${firstRoute.min} ${d.minutesUnit}`
+        : '';
+      return {
+        index: idx,
+        name: sight.name,
+        description: pick(sight.text, lang),
+        ll: gs.ll,
+        distanceKm: distKm,
+        distanceLabel: formatDistance(distKm, lang),
+        quickRouteSummary,
+        walkUrl: mapsDirUrl(guide.pq, gs.q, 'walking'),
+        transitUrl: mapsDirUrl(guide.pq, gs.q, 'transit'),
+        taxiUrl: mapsDirUrl(guide.pq, gs.q, 'driving'),
+      };
+    })
+    .filter((item): item is MapSightItem => item !== null);
 
   return (
     <section className="block" aria-labelledby="city-map">
       <h2 id="city-map">{d.mapTitle}</h2>
       <p className="map-note">{d.mapNote}</p>
 
-      <div className="card map-card">
-        <svg
-          className="port-svg"
-          viewBox="0 0 600 270"
-          role="img"
-          aria-label={`${port.name} – ${d.mapTitle}`}
-        >
-          <defs>
-            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
-              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e2e8f0" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="600" height="270" rx="10" fill="#f8fafc" />
-          <rect width="600" height="270" rx="10" fill="url(#grid)" />
-
-          {/* Kompass Nord */}
-          <g transform="translate(565, 28)" aria-hidden="true">
-            <circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-            <text x="0" y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0b1f3a">
-              N
-            </text>
-          </g>
-
-          {/* Verbindungslinien Terminal -> Sehenswürdigkeiten */}
-          {sightPts.map((pt, i) => (
-            <line
-              key={`line-${i}`}
-              x1={terminalPt.x}
-              y1={terminalPt.y}
-              x2={pt.x}
-              y2={pt.y}
-              stroke="#0284c7"
-              strokeWidth="2"
-              strokeDasharray="5 5"
-              opacity="0.7"
-            />
-          ))}
-
-          {/* Terminal-Marker */}
-          {(() => {
-            const halfW = 56;
-            const tDx = terminalPt.x - halfW < 8 ? 8 - (terminalPt.x - halfW) : terminalPt.x + halfW > 592 ? 592 - (terminalPt.x + halfW) : 0;
-            return (
-              <g transform={`translate(${terminalPt.x}, ${terminalPt.y})`}>
-                <circle cx="0" cy="0" r="15" fill="#0b1f3a" stroke="#ffffff" strokeWidth="2.5" />
-                <text x="0" y="4" textAnchor="middle" fontSize="12" fontWeight="700" fill="#ffffff">
-                  ⚓
-                </text>
-                <rect x={-halfW + tDx} y="19" width={halfW * 2} height="18" rx="4" fill="#0b1f3a" opacity="0.92" />
-                <text x={tDx} y="31" textAnchor="middle" fontSize="10" fontWeight="600" fill="#ffffff">
-                  {d.mapTerminal}
-                </text>
-              </g>
-            );
-          })()}
-
-          {/* Sehenswürdigkeiten */}
-          {sightPts.map((pt, i) => {
-            const label = port.sights[i]?.name ?? `#${i + 1}`;
-            const shortLabel = label.length > 26 ? `${label.slice(0, 24)}…` : label;
-            const labelY = pt.y > 205 ? -22 : 29;
-            const boxY = pt.y > 205 ? -34 : 17;
-            const halfW = 78;
-            const dx = pt.x - halfW < 8 ? 8 - (pt.x - halfW) : pt.x + halfW > 592 ? 592 - (pt.x + halfW) : 0;
-            return (
-              <g key={`sight-${i}`} transform={`translate(${pt.x}, ${pt.y})`}>
-                <circle cx="0" cy="0" r="13" fill="#0284c7" stroke="#ffffff" strokeWidth="2.5" />
-                <text x="0" y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">
-                  {i + 1}
-                </text>
-                <rect x={-halfW + dx} y={boxY} width={halfW * 2} height="17" rx="4" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-                <text x={dx} y={labelY} textAnchor="middle" fontSize="10" fontWeight="600" fill="#0f172a">
-                  {shortLabel}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <InteractivePortMap
+        portName={port.name}
+        anchor={guide.anchor}
+        portMapsUrl={port.mapsUri}
+        terminals={port.terminals}
+        sights={mapSights}
+        labels={{
+          terminalLabel: d.mapTerminal,
+          overviewBtn: d.mapOverviewBtn,
+          liveMapBtn: d.mapLiveBtn,
+          liveMapConsent: d.mapLiveConsent,
+          centerAll: d.mapCenterAll,
+          airDistance: d.mapAirDistance,
+          routeWalk: d.routeWalk,
+          routeTransit: d.routeTransit,
+          routeTaxi: d.routeTaxi,
+          openPortMaps: d.openMapsPort,
+          terminalsHeading: d.terminals,
+          clickMarkerHint: d.mapClickHint,
+        }}
+      />
 
       <h3 style={{ marginTop: '1.5rem' }}>{d.transportTitle}</h3>
       <p className="map-note">{d.transportNote}</p>
@@ -155,6 +105,7 @@ export default function PortMap({ port, lang }: { port: Port; lang: Lang }) {
         {port.sights.map((sight, idx) => {
           const gs = guide.sights[idx];
           if (!gs) return null;
+          const distLabel = formatDistance(haversineKm(guide.anchor, gs.ll), lang);
           return (
             <article key={sight.name} className="card transport-card">
               <div className="transport-head">
@@ -162,6 +113,9 @@ export default function PortMap({ port, lang }: { port: Port; lang: Lang }) {
                   {idx + 1}
                 </span>
                 <h3>{sight.name}</h3>
+                <span className="badge" style={{ marginLeft: 'auto' }}>
+                  {distLabel}
+                </span>
               </div>
               <p className="transport-desc">{pick(sight.text, lang)}</p>
 

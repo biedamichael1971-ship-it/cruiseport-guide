@@ -13,7 +13,7 @@ create table if not exists public.ports (
   country_code     char(2) not null,
   locode           text not null unique,
   region           text not null check (region in
-                     ('mediterranean','northern-europe','norwegian-fjords','north-america','caribbean','asia-pacific','middle-east')),
+                     ('mediterranean','canary-islands','northern-europe','norwegian-fjords','north-america','caribbean','asia-pacific','middle-east')),
   timezone         text not null,
   currency         char(3) not null,
   google_place_id  text,
@@ -25,7 +25,7 @@ create table if not exists public.ports (
 -- Falls Tabelle ports bereits existiert, Region-Check idempotent aktualisieren:
 alter table public.ports drop constraint if exists ports_region_check;
 alter table public.ports add constraint ports_region_check check (
-  region in ('mediterranean','northern-europe','norwegian-fjords','north-america','caribbean','asia-pacific','middle-east')
+  region in ('mediterranean','canary-islands','northern-europe','norwegian-fjords','north-america','caribbean','asia-pacific','middle-east')
 );
 
 -- ---------- Übersetzungen (7 Sprachen) ----------
@@ -56,9 +56,11 @@ create table if not exists public.port_calls (
   call_date   date not null,
   eta         text,
   etd         text,
+  next_port   text,
   is_sample   boolean not null default false,
   updated_at  timestamptz not null default now()
 );
+alter table public.port_calls add column if not exists next_port text;
 create index if not exists port_calls_port_date_idx on public.port_calls(port_id, call_date);
 create index if not exists port_calls_ship_idx on public.port_calls(ship);
 

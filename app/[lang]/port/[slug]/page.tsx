@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import CruiseLines from '../../../../components/CruiseLines';
 import CustomerTips from '../../../../components/CustomerTips';
@@ -228,6 +229,7 @@ export default async function PortPage({ params }: { params: Promise<{ lang: str
                     <th>{d.terminal}</th>
                     <th>{d.eta}</th>
                     <th>{d.etd}</th>
+                    <th>{d.nextPort}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -241,6 +243,17 @@ export default async function PortPage({ params }: { params: Promise<{ lang: str
                       <td>{c.terminal}</td>
                       <td>{c.eta}</td>
                       <td>{c.etd}</td>
+                      <td>
+                        {c.nextPort ? (
+                          c.nextPortSlug ? (
+                            <Link href={`/${lang}/port/${c.nextPortSlug}/`}>{c.nextPort}</Link>
+                          ) : (
+                            c.nextPort
+                          )
+                        ) : (
+                          '–'
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

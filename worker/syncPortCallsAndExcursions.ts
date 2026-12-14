@@ -26,6 +26,8 @@ interface RawCall {
   date?: string;
   eta?: string;
   etd?: string;
+  nextPort?: string;
+  next_port?: string;
 }
 
 export async function syncPortCalls(port: Port, portIndex: number, now: Date): Promise<PortCall[]> {
@@ -46,6 +48,7 @@ export async function syncPortCalls(port: Port, portIndex: number, now: Date): P
           date: c.date as string,
           eta: c.eta ?? '',
           etd: c.etd ?? '',
+          nextPort: (c.nextPort ?? c.next_port ?? '').trim() || undefined,
           isSample: false,
         }))
         .sort((a, b) => (a.date + a.eta).localeCompare(b.date + b.eta))
@@ -55,7 +58,7 @@ export async function syncPortCalls(port: Port, portIndex: number, now: Date): P
       console.warn(`[calls] ${port.slug}: API-Fehler, nutze Fallback:`, (err as Error).message);
     }
   }
-  return buildSampleCalls(portIndex, port.terminals, now);
+  return buildSampleCalls(portIndex, port.terminals, now, port.region, port.slug);
 }
 
 // ---------------------------------------------------------------- Ausflüge

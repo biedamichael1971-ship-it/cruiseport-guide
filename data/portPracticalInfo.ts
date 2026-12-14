@@ -1,4 +1,5 @@
 import type { Loc } from '../lib/types';
+import { AIDA_PRACTICAL_INFO } from './aidaPorts';
 
 type LT = [en: string, de: string];
 const l = ([en, de]: LT): Loc => ({ en, de });
@@ -361,4 +362,5 @@ export const PRACTICAL_INFO: Record<string, PracticalInfo> = {
     ['Lockers at Molde Trafikkterminal near the waterfront.', 'Schließfächer am Molde Trafikkterminal nahe dem Hafen.'],
     ['Flat waterfront and Storgata promenade; Romsdal Museum and Varden viewpoint road are accessible.', 'Ebene Uferpromenade und Storgata; Romsdalsmuseum und Varden-Zufahrt gut zugänglich.'],
   ),
+  ...AIDA_PRACTICAL_INFO,
 };

@@ -33,6 +33,7 @@ export interface Dict {
   date: string;
   eta: string;
   etd: string;
+  nextPort: string;
   noCalls: string;
   excTitle: string;
   excIntro: string;
@@ -69,6 +70,12 @@ export interface Dict {
   mapTitle: string;
   mapNote: string;
   mapTerminal: string;
+  mapOverviewBtn: string;
+  mapLiveBtn: string;
+  mapLiveConsent: string;
+  mapCenterAll: string;
+  mapAirDistance: string;
+  mapClickHint: string;
   routeWalk: string;
   routeTransit: string;
   routeTaxi: string;
@@ -187,6 +194,12 @@ const de: Dict = {
   mapTitle: 'Stadtplan & Google-Maps-Routing',
   mapNote: 'Schematischer Lageplan (nicht maßstabsgetreu). Für Live-Navigation die Google-Maps-Buttons nutzen.',
   mapTerminal: 'Kreuzfahrtterminal',
+  mapOverviewBtn: 'Hafen-Übersichtskarte',
+  mapLiveBtn: 'Interaktive Straßen- & Fjordkarte (OpenStreetMap)',
+  mapLiveConsent: 'Erst beim Klick auf die interaktive Karte werden Kartendaten von OpenStreetMap geladen.',
+  mapCenterAll: 'Alle Punkte zeigen',
+  mapAirDistance: 'Luftlinie ab Terminal',
+  mapClickHint: 'Klicken Sie auf einen Marker oder Button für Details & Routing',
   routeWalk: 'Zu Fuß (Maps)',
   routeTransit: 'ÖPNV (Maps)',
   routeTaxi: 'Taxi / Auto (Maps)',
@@ -251,6 +264,7 @@ const de: Dict = {
   date: 'Datum',
   eta: 'Ankunft (ETA)',
   etd: 'Abfahrt (ETD)',
+  nextPort: 'Nächster Zielhafen',
   noCalls: 'Aktuell liegen keine Anläufe vor.',
   excTitle: 'Vor Ort buchbare Ausflüge (unverbindliche Affiliate-Angebote)',
   excIntro: 'Externe Anbieter – Preise, Verfügbarkeit und Konditionen bestimmt allein der jeweilige Anbieter.',
@@ -284,6 +298,7 @@ const de: Dict = {
   minutesUnit: 'Min.',
   regions: {
     mediterranean: 'Mittelmeer & Südeuropa',
+    'canary-islands': 'Kanaren & Madeira',
     'northern-europe': 'Nordeuropa',
     'norwegian-fjords': 'Norwegische Fjorde',
     'north-america': 'Nordamerika',
@@ -362,6 +377,12 @@ const en: Dict = {
   mapTitle: 'City map & Google Maps routing',
   mapNote: 'Schematic map (not to scale). Use the Google Maps buttons for live turn-by-turn routing.',
   mapTerminal: 'Cruise terminal',
+  mapOverviewBtn: 'Port overview map',
+  mapLiveBtn: 'Interactive street & fjord map (OpenStreetMap)',
+  mapLiveConsent: 'External map tiles from OpenStreetMap are only loaded when you click the interactive map button.',
+  mapCenterAll: 'Center all markers',
+  mapAirDistance: 'Distance from terminal',
+  mapClickHint: 'Click any marker or button below for details & directions',
   routeWalk: 'Walk (Maps)',
   routeTransit: 'Transit (Maps)',
   routeTaxi: 'Taxi / Car (Maps)',
@@ -426,6 +447,7 @@ const en: Dict = {
   date: 'Date',
   eta: 'Arrival (ETA)',
   etd: 'Departure (ETD)',
+  nextPort: 'Next destination port',
   noCalls: 'No port calls available at the moment.',
   excTitle: 'Excursions bookable on site (non-binding affiliate offers)',
   excIntro: 'External providers – prices, availability and terms are determined solely by the respective provider.',
@@ -459,6 +481,7 @@ const en: Dict = {
   minutesUnit: 'min',
   regions: {
     mediterranean: 'Mediterranean & Southern Europe',
+    'canary-islands': 'Canary Islands & Madeira',
     'northern-europe': 'Northern Europe',
     'norwegian-fjords': 'Norwegian Fjords',
     'north-america': 'North America',
@@ -575,6 +598,7 @@ const fr: Dict = {
   terminal: 'Terminal / quai',
   eta: 'Arrivée (ETA)',
   etd: 'Départ (ETD)',
+  nextPort: 'Prochain port',
   noCalls: 'Aucune escale disponible pour le moment.',
   excTitle: 'Excursions réservables sur place (offres d’affiliation sans engagement)',
   excIntro: 'Prestataires externes – prix, disponibilités et conditions sont fixés uniquement par le prestataire.',
@@ -607,6 +631,7 @@ const fr: Dict = {
   minutesUnit: 'min',
   regions: {
     mediterranean: 'Méditerranée et Europe du Sud',
+    'canary-islands': 'Îles Canaries et Madère',
     'northern-europe': 'Europe du Nord',
     'norwegian-fjords': 'Fjords norvégiens',
     'north-america': 'Amérique du Nord',
@@ -718,6 +743,7 @@ const es: Dict = {
   date: 'Fecha',
   eta: 'Llegada (ETA)',
   etd: 'Salida (ETD)',
+  nextPort: 'Próximo puerto',
   noCalls: 'No hay escalas disponibles por ahora.',
   excTitle: 'Excursiones reservables en destino (ofertas de afiliación sin compromiso)',
   excIntro: 'Proveedores externos: precios, disponibilidad y condiciones los fija únicamente cada proveedor.',
@@ -750,6 +776,7 @@ const es: Dict = {
   minutesUnit: 'min',
   regions: {
     mediterranean: 'Mediterráneo y sur de Europa',
+    'canary-islands': 'Islas Canarias y Madeira',
     'northern-europe': 'Norte de Europa',
     'norwegian-fjords': 'Fiordos noruegos',
     'north-america': 'Norteamérica',
@@ -862,6 +889,7 @@ const zh: Dict = {
   date: '日期',
   eta: '抵达 (ETA)',
   etd: '离港 (ETD)',
+  nextPort: '下一目的港',
   noCalls: '暂无停靠信息。',
   excTitle: '可在当地预订的岸上观光(非约束性联盟推广)',
   excIntro: '外部服务商 – 价格、可用性及条件完全由各服务商决定。',
@@ -891,6 +919,7 @@ const zh: Dict = {
   minutesUnit: '分钟',
   regions: {
     mediterranean: '地中海与南欧',
+    'canary-islands': '加那利群岛与马德拉',
     'northern-europe': '北欧',
     'norwegian-fjords': '挪威峡湾',
     'north-america': '北美',
@@ -1003,6 +1032,7 @@ const ja: Dict = {
   date: '日付',
   eta: '入港 (ETA)',
   etd: '出港 (ETD)',
+  nextPort: '次の寄港地',
   noCalls: '現在、寄港情報はありません。',
   excTitle: '現地で予約できるツアー(拘束力のないアフィリエイト紹介)',
   excIntro: '外部事業者 – 価格・空き状況・条件は各事業者が決定します。',
@@ -1034,6 +1064,7 @@ const ja: Dict = {
   minutesUnit: '分',
   regions: {
     mediterranean: '地中海・南欧',
+    'canary-islands': 'カナリア諸島・マデイラ',
     'northern-europe': '北欧',
     'norwegian-fjords': 'ノルウェー・フィヨルド',
     'north-america': '北米',
@@ -1146,6 +1177,7 @@ const ru: Dict = {
   date: 'Дата',
   eta: 'Прибытие (ETA)',
   etd: 'Отправление (ETD)',
+  nextPort: 'Следующий порт',
   noCalls: 'Сейчас нет данных о заходах.',
   excTitle: 'Экскурсии, доступные для бронирования (необязывающие партнёрские предложения)',
   excIntro: 'Внешние поставщики – цены, наличие мест и условия определяет только поставщик.',
@@ -1178,6 +1210,7 @@ const ru: Dict = {
   minutesUnit: 'мин',
   regions: {
     mediterranean: 'Средиземноморье и Южная Европа',
+    'canary-islands': 'Канарские острова и Мадейра',
     'northern-europe': 'Северная Европа',
     'norwegian-fjords': 'Норвежские фьорды',
     'north-america': 'Северная Америка',

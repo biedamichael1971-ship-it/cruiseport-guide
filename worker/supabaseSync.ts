@@ -92,6 +92,7 @@ export async function upsertPortsToSupabase(ports: Port[]): Promise<void> {
             call_date: c.date,
             eta: c.eta || null,
             etd: c.etd || null,
+            next_port: c.nextPort || null,
             is_sample: c.isSample,
           })),
         ),

@@ -155,10 +155,11 @@ const datenschutzDe: LegalDoc = {
       ],
     },
     {
-      h: '5. Google Places / Google Maps',
+      h: '5. Google Places / Google Maps & OpenStreetMap',
       p: [
         'Bewertungs- und Ortsdaten (Google Places API) werden regelmäßig serverseitig abgerufen und als Teil der statischen Seiten angezeigt. Beim Besuch dieser Seiten wird dafür keine Verbindung Ihres Browsers zu Google aufgebaut.',
         'Klicken Sie auf einen Link zu Google Maps, verlassen Sie unsere Website. Dann verarbeitet Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, Ihre Daten (u. a. IP-Adresse) nach eigener Verantwortung. Informationen finden Sie unter https://policies.google.com/privacy.',
+        'Die Hafen-Übersichtskarte wird ohne externe Serverabrufe lokal dargestellt. Erst wenn Sie aktiv auf „Interaktive Straßen- & Fjordkarte (OpenStreetMap)“ klicken, lädt Ihr Browser Kartenkacheln der OpenStreetMap Foundation (St John’s Innovation Centre, Cowley Road, Cambridge, CB4 0WS, Großbritannien; https://wiki.osmfoundation.org/wiki/Privacy_Policy). Dabei wird Ihre IP-Adresse an OpenStreetMap übermittelt (Art. 6 Abs. 1 lit. a DSGVO).',
       ],
     },
     {
@@ -229,10 +230,11 @@ const datenschutzEn: LegalDoc = {
       ],
     },
     {
-      h: '5. Google Places / Google Maps',
+      h: '5. Google Places / Google Maps & OpenStreetMap',
       p: [
         'Review and place data (Google Places API) are retrieved server-side at regular intervals and displayed as part of the static pages. Visiting these pages does not establish a connection between your browser and Google.',
         'If you click a link to Google Maps you leave our website. Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland then processes your data (e.g. IP address) under its own responsibility. See https://policies.google.com/privacy.',
+        'The port overview map renders locally without third-party requests. Only when you actively click “Interactive street & fjord map (OpenStreetMap)” does your browser load map tiles from the OpenStreetMap Foundation (St John’s Innovation Centre, Cowley Road, Cambridge, CB4 0WS, UK; https://wiki.osmfoundation.org/wiki/Privacy_Policy), transmitting your IP address to OpenStreetMap (Art. 6(1)(a) GDPR).',
       ],
     },
     {

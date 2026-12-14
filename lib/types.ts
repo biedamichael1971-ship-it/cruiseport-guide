@@ -31,6 +31,7 @@ export type Loc = Partial<Record<Lang, string>>;
 
 export type RegionKey =
   | 'mediterranean'
+  | 'canary-islands'
   | 'northern-europe'
   | 'norwegian-fjords'
   | 'north-america'
@@ -50,6 +51,10 @@ export interface PortCall {
   /** HH:mm */
   eta: string;
   etd: string;
+  /** Nächster Zielhafen der Route (ohne Zeitangaben) */
+  nextPort?: string;
+  /** Optionaler Slug, falls der nächste Zielhafen im Guide verlinkt werden kann */
+  nextPortSlug?: string;
   isSample: boolean;
 }
 

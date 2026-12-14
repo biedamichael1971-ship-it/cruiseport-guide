@@ -920,3 +920,166 @@ input[type='search'] {
   color: var(--navy);
 }
 
+/* ---------- Verbesserte interaktive Kartenansicht (Übersicht & Leaflet/OSM) ---------- */
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.map-mode-tabs,
+.map-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.map-tab-btn {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.84rem;
+}
+.overview-map-wrap {
+  display: grid;
+  gap: 0.45rem;
+}
+.map-consent-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.live-map-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.leaflet-map-canvas {
+  width: 100%;
+  height: 420px;
+  background: #e0f2fe;
+  z-index: 1;
+}
+@media (max-width: 640px) {
+  .leaflet-map-canvas {
+    height: 330px;
+  }
+}
+.leaflet-port-pin-wrap {
+  background: transparent;
+  border: 0;
+}
+.leaflet-port-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border: 2.5px solid #fff;
+  box-shadow: 0 3px 10px rgba(11, 31, 58, 0.35);
+}
+.leaflet-port-pin.terminal {
+  width: 34px;
+  height: 34px;
+  background: var(--navy);
+  font-size: 1rem;
+}
+.leaflet-port-pin.sight {
+  background: var(--teal);
+}
+.leaflet-port-popup {
+  font-family: inherit;
+  min-width: 190px;
+}
+.leaflet-port-popup p {
+  margin: 0.35rem 0 0.45rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.leaflet-popup-dist {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--teal);
+  margin-top: 0.2rem;
+}
+.leaflet-popup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+.map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+.map-chip:hover {
+  border-color: var(--teal);
+  background: #e0f2fe;
+}
+.map-chip.active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+.map-chip small {
+  opacity: 0.82;
+  font-weight: 500;
+}
+.map-chip-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.map-chip.active .map-chip-num {
+  background: var(--amber);
+}
+.map-detail-bar {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.45rem;
+}
+.map-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--navy);
+}
+.map-detail-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+
