@@ -110,6 +110,21 @@ export interface GuideSight {
   routes: Route[];
 }
 
+export type PoiCategory = 'market' | 'cable' | 'ferry' | 'excursion';
+
+export interface PortPoi {
+  category: PoiCategory;
+  name: string;
+  /** [lat, lng] für den Marker auf der Karte */
+  ll: [number, number];
+  /** Unverbindliche Öffnungs-/Betriebszeiten (z. B. Marktzeiten, Seilbahnzeiten) */
+  hours?: Loc;
+  /** Kurze Beschreibung */
+  info: Loc;
+  /** Suchbegriff für Google Maps Routing */
+  q: string;
+}
+
 export interface PortGuide {
   /** Position des Kreuzfahrtterminals [lat, lng] (schematisch) */
   anchor: [number, number];
@@ -128,6 +143,8 @@ export interface PortGuide {
   rules: Loc[];
   /** gleiche Reihenfolge wie Port.sights */
   sights: GuideSight[];
+  /** Lokale Märkte (mit Öffnungszeiten), Seilbahnen, Fähren & nähere Ausflugsziele */
+  pois?: PortPoi[];
 }
 
 export interface Place {

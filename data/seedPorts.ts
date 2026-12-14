@@ -1,5 +1,6 @@
 import { AIDA_RAW_PORTS } from './aidaPorts';
 import { PORT_GUIDES } from './portGuide';
+import { PORT_POIS } from './portPois';
 import { PRACTICAL_INFO } from './portPracticalInfo';
 import type { GoogleReview, Excursion, Place, Port, PortCall, RegionKey, Topic } from '../lib/types';
 
@@ -539,10 +540,11 @@ export function buildSeedPorts(now: Date = new Date()): Port[] {
   return RAW.map((r, index) => {
     const baseGuide = PORT_GUIDES[r.slug];
     const practical = PRACTICAL_INFO[r.slug];
-    if (!baseGuide || !practical || baseGuide.sights.length !== r.sights.length) {
-      throw new Error(`Port-Guide oder Practical-Info für "${r.slug}" fehlt oder passt nicht`);
+    const pois = PORT_POIS[r.slug];
+    if (!baseGuide || !practical || !pois || baseGuide.sights.length !== r.sights.length) {
+      throw new Error(`Port-Guide, Practical-Info oder POIs für "${r.slug}" fehlen oder passen nicht`);
     }
-    const guide = { ...baseGuide, ...practical };
+    const guide = { ...baseGuide, ...practical, pois };
     return {
     guide,
     slug: r.slug,

@@ -1,4 +1,4 @@
-import type { Lang, Mode, RegionKey, Topic } from './types';
+import type { Lang, Mode, PoiCategory, RegionKey, Topic } from './types';
 
 export interface Dict {
   tagline: string;
@@ -76,6 +76,11 @@ export interface Dict {
   mapCenterAll: string;
   mapAirDistance: string;
   mapClickHint: string;
+  mapFilterAll: string;
+  poiSectionTitle: string;
+  poiSectionNote: string;
+  poiHoursLabel: string;
+  poiCategories: Record<PoiCategory, string>;
   routeWalk: string;
   routeTransit: string;
   routeTaxi: string;
@@ -192,14 +197,24 @@ const de: Dict = {
   faqAccessQ: 'Wie sieht es mit Gepäckaufbewahrung & Barrierefreiheit aus?',
   faqNoLines: 'Aktuell sind Beispiel-/Saisonanläufe in der Liegezeiten-Tabelle oben aufgeführt.',
   mapTitle: 'Stadtplan & Google-Maps-Routing',
-  mapNote: 'Schematischer Lageplan (nicht maßstabsgetreu). Für Live-Navigation die Google-Maps-Buttons nutzen.',
+  mapNote: 'Interaktive Straßen- & Fjordkarte (OpenStreetMap) mit Kreuzfahrtterminal, Sehenswürdigkeiten, lokalen Märkten (inkl. Öffnungszeiten), Seilbahnen, Fähren und näheren Ausflugszielen.',
   mapTerminal: 'Kreuzfahrtterminal',
   mapOverviewBtn: 'Hafen-Übersichtskarte',
   mapLiveBtn: 'Interaktive Straßen- & Fjordkarte (OpenStreetMap)',
   mapLiveConsent: 'Erst beim Klick auf die interaktive Karte werden Kartendaten von OpenStreetMap geladen.',
   mapCenterAll: 'Alle Punkte zeigen',
   mapAirDistance: 'Luftlinie ab Terminal',
-  mapClickHint: 'Klicken Sie auf einen Marker oder Button für Details & Routing',
+  mapClickHint: 'Klicken Sie auf einen Marker oder Button für Details, Öffnungszeiten & Google-Maps-Routing',
+  mapFilterAll: 'Alle anzeigen',
+  poiSectionTitle: 'Lokale Märkte (mit Öffnungszeiten), Seilbahnen, Fähren & nähere Ausflugsziele',
+  poiSectionNote: 'Unverbindliche Richtwerte zu Öffnungs- und Betriebszeiten – saisonale oder feiertagsbedingte Abweichungen sind jederzeit möglich.',
+  poiHoursLabel: 'Öffnungs-/Betriebszeiten',
+  poiCategories: {
+    market: 'Lokaler Markt',
+    cable: 'Seilbahn / Lift',
+    ferry: 'Fähre / Boot',
+    excursion: 'Ausflugsziel',
+  },
   routeWalk: 'Zu Fuß (Maps)',
   routeTransit: 'ÖPNV (Maps)',
   routeTaxi: 'Taxi / Auto (Maps)',
@@ -375,14 +390,24 @@ const en: Dict = {
   faqAccessQ: 'What about luggage storage & accessibility?',
   faqNoLines: 'Current sample or seasonal calls are listed in the berth schedule above.',
   mapTitle: 'City map & Google Maps routing',
-  mapNote: 'Schematic map (not to scale). Use the Google Maps buttons for live turn-by-turn routing.',
+  mapNote: 'Interactive street & fjord map (OpenStreetMap) showing the cruise terminal, sights, local markets (with opening hours), cable cars, ferries and nearby excursion spots.',
   mapTerminal: 'Cruise terminal',
   mapOverviewBtn: 'Port overview map',
   mapLiveBtn: 'Interactive street & fjord map (OpenStreetMap)',
   mapLiveConsent: 'External map tiles from OpenStreetMap are only loaded when you click the interactive map button.',
   mapCenterAll: 'Center all markers',
   mapAirDistance: 'Distance from terminal',
-  mapClickHint: 'Click any marker or button below for details & directions',
+  mapClickHint: 'Click any marker or button below for details, opening hours & Google Maps directions',
+  mapFilterAll: 'Show all',
+  poiSectionTitle: 'Local markets (with opening hours), cable cars, ferries & nearby excursions',
+  poiSectionNote: 'Indicative opening and operating hours – seasonal or public-holiday changes may apply at any time.',
+  poiHoursLabel: 'Opening / operating hours',
+  poiCategories: {
+    market: 'Local market',
+    cable: 'Cable car / lift',
+    ferry: 'Ferry / boat',
+    excursion: 'Nearby excursion',
+  },
   routeWalk: 'Walk (Maps)',
   routeTransit: 'Transit (Maps)',
   routeTaxi: 'Taxi / Car (Maps)',

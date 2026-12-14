@@ -3,6 +3,7 @@
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as LeafletNS from 'leaflet';
+import type { PoiCategory } from '../lib/types';
 
 export interface MapSightItem {
   index: number;
@@ -17,13 +18,30 @@ export interface MapSightItem {
   taxiUrl: string;
 }
 
+export interface MapPoiItem {
+  id: string;
+  category: PoiCategory;
+  name: string;
+  description: string;
+  hours?: string;
+  ll: [number, number];
+  distanceKm: number;
+  distanceLabel: string;
+  walkUrl: string;
+  transitUrl: string;
+  taxiUrl: string;
+}
+
 export interface InteractiveMapLabels {
   terminalLabel: string;
   overviewBtn: string;
   liveMapBtn: string;
-  liveMapConsent: string;
   centerAll: string;
   airDistance: string;
+  hoursLabel: string;
+  filterAll: string;
+  filterSights: string;
+  poiCategories: Record<PoiCategory, string>;
   routeWalk: string;
   routeTransit: string;
   routeTaxi: string;
@@ -38,16 +56,34 @@ interface Props {
   portMapsUrl: string;
   terminals: string[];
   sights: MapSightItem[];
+  pois: MapPoiItem[];
   labels: InteractiveMapLabels;
 }
+
+type CategoryFilter = 'all' | 'sight' | PoiCategory;
+type SelectedTarget = { kind: 'terminal' } | { kind: 'sight'; index: number } | { kind: 'poi'; id: string };
+
+const POI_ICONS: Record<PoiCategory, string> = {
+  market: '🛒',
+  cable: '🚡',
+  ferry: '⛴️',
+  excursion: '📍',
+};
+
+const POI_COLORS: Record<PoiCategory, string> = {
+  market: '#d97706',
+  cable: '#7c3aed',
+  ferry: '#0369a1',
+  excursion: '#059669',
+};
 
 interface ProjectedPoint {
   x: number;
   y: number;
 }
 
-function projectOverview(anchor: [number, number], sights: MapSightItem[]) {
-  const all: Array<[number, number]> = [anchor, ...sights.map((s) => s.ll)];
+function projectOverview(anchor: [number, number], coords: Array<[number, number]>) {
+  const all: Array<[number, number]> = [anchor, ...coords];
   const cosLat = Math.cos((anchor[0] * Math.PI) / 180) || 1;
   const raw = all.map(([lat, lng]) => ({ x: lng * cosLat, y: -lat }));
 
@@ -61,11 +97,10 @@ function projectOverview(anchor: [number, number], sights: MapSightItem[]) {
   const spanX = Math.max(maxX - minX, 0.004);
   const spanY = Math.max(maxY - minY, 0.004);
 
-  // Einheitliche Skalierung, damit Proportionen & Maßstab realistisch bleiben
-  const padX = 92;
+  const padX = 90;
   const padY = 58;
   const boxW = 680 - padX * 2;
-  const boxH = 340 - padY * 2;
+  const boxH = 350 - padY * 2;
   const scale = Math.min(boxW / spanX, boxH / spanY);
 
   const usedW = spanX * scale;
@@ -78,7 +113,6 @@ function projectOverview(anchor: [number, number], sights: MapSightItem[]) {
     y: offY + (p.y - minY) * scale,
   }));
 
-  // 1 Grad Breite ≈ 111,32 km -> Maßstabsbalken berechnen
   const kmPerPx = 111.32 / scale;
   const targetKm = kmPerPx * 95;
   const niceSteps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
@@ -103,22 +137,57 @@ function formatCoord(lat: number, lng: number): string {
   return `${Math.abs(lat).toFixed(3)}° ${ns}, ${Math.abs(lng).toFixed(3)}° ${ew}`;
 }
 
-export default function InteractivePortMap({ portName, anchor, portMapsUrl, terminals, sights, labels }: Props) {
-  const [mode, setMode] = useState<'overview' | 'live'>('overview');
-  const [selected, setSelected] = useState<number | 'terminal'>(sights.length > 0 ? 0 : 'terminal');
+export default function InteractivePortMap({
+  portName,
+  anchor,
+  portMapsUrl,
+  terminals,
+  sights,
+  pois,
+  labels,
+}: Props) {
+  // Interaktive Straßen- & Fjordkarte (OpenStreetMap) standardmäßig aktiv
+  const [mode, setMode] = useState<'live' | 'overview'>('live');
+  const [filter, setFilter] = useState<CategoryFilter>('all');
+  const [selected, setSelected] = useState<SelectedTarget>(
+    sights.length > 0 ? { kind: 'sight', index: 0 } : { kind: 'terminal' },
+  );
   const [mapReady, setMapReady] = useState(false);
 
   const mapElRef = useRef<HTMLDivElement | null>(null);
-  const leafletRef = useRef<typeof LeafletNS | null>(null);
   const mapRef = useRef<LeafletNS.Map | null>(null);
+  const layerGroupRef = useRef<LeafletNS.LayerGroup | null>(null);
+  const leafletRef = useRef<typeof LeafletNS | null>(null);
   const markersRef = useRef<Map<string, LeafletNS.Marker>>(new Map());
   const boundsRef = useRef<LeafletNS.LatLngBounds | null>(null);
 
-  const { points, barPx, barLabel } = useMemo(() => projectOverview(anchor, sights), [anchor, sights]);
-  const terminalPt = points[0];
-  const sightPts = points.slice(1);
+  const availableCategories = useMemo(() => {
+    const order: PoiCategory[] = ['market', 'cable', 'ferry', 'excursion'];
+    return order.filter((cat) => pois.some((p) => p.category === cat));
+  }, [pois]);
 
-  // Leaflet-Karte erst nach aktivem Klick auf "Interaktive Straßen- & Fjordkarte" laden (DSGVO 2-Klick)
+  const visibleSights = useMemo(
+    () => (filter === 'all' || filter === 'sight' ? sights : []),
+    [filter, sights],
+  );
+  const visiblePois = useMemo(
+    () => (filter === 'all' ? pois : filter === 'sight' ? [] : pois.filter((p) => p.category === filter)),
+    [filter, pois],
+  );
+
+  const { points, barPx, barLabel } = useMemo(
+    () =>
+      projectOverview(anchor, [
+        ...visibleSights.map((s) => s.ll),
+        ...visiblePois.map((p) => p.ll),
+      ]),
+    [anchor, visibleSights, visiblePois],
+  );
+  const terminalPt = points[0];
+  const sightPts = points.slice(1, 1 + visibleSights.length);
+  const poiPts = points.slice(1 + visibleSights.length);
+
+  // 1) Leaflet-Map initialisieren (sofort im Standardmodus 'live')
   useEffect(() => {
     if (mode !== 'live' || !mapElRef.current) return;
 
@@ -140,71 +209,11 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
 
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       }).addTo(map);
 
-      const boundsPoints: Array<[number, number]> = [anchor];
-      markersRef.current.clear();
-
-      // Gestrichelte Routenlinien vom Terminal zu den Sehenswürdigkeiten
-      for (const s of sights) {
-        boundsPoints.push(s.ll);
-        L.polyline([anchor, s.ll], {
-          color: '#0284c7',
-          weight: 2.5,
-          dashArray: '6 6',
-          opacity: 0.78,
-        }).addTo(map);
-      }
-
-      // Terminal-Marker
-      const termIcon = L.divIcon({
-        className: 'leaflet-port-pin-wrap',
-        html: `<div class="leaflet-port-pin terminal" title="${escapeHtml(labels.terminalLabel)}">⚓</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        popupAnchor: [0, -18],
-      });
-      const termMarker = L.marker(anchor, { icon: termIcon, zIndexOffset: 200 }).addTo(map);
-      termMarker.bindPopup(
-        `<div class="leaflet-port-popup">
-          <strong>⚓ ${escapeHtml(portName)} – ${escapeHtml(labels.terminalLabel)}</strong>
-          <p>${escapeHtml(terminals.join(' · '))}</p>
-          <a href="${escapeHtml(portMapsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.openPortMaps)}</a>
-        </div>`,
-      );
-      termMarker.on('click', () => setSelected('terminal'));
-      markersRef.current.set('terminal', termMarker);
-
-      // Sehenswürdigkeiten-Marker
-      for (const s of sights) {
-        const sightIcon = L.divIcon({
-          className: 'leaflet-port-pin-wrap',
-          html: `<div class="leaflet-port-pin sight" title="${escapeHtml(s.name)}">${s.index + 1}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15],
-          popupAnchor: [0, -16],
-        });
-        const marker = L.marker(s.ll, { icon: sightIcon, zIndexOffset: 100 }).addTo(map);
-        marker.bindPopup(
-          `<div class="leaflet-port-popup">
-            <strong>#${s.index + 1} ${escapeHtml(s.name)}</strong>
-            <div class="leaflet-popup-dist">${escapeHtml(labels.airDistance)}: ${escapeHtml(s.distanceLabel)}</div>
-            <p>${escapeHtml(s.description)}</p>
-            <div class="leaflet-popup-links">
-              <a href="${escapeHtml(s.walkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeWalk)}</a>
-              <a href="${escapeHtml(s.transitUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeTransit)}</a>
-              <a href="${escapeHtml(s.taxiUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeTaxi)}</a>
-            </div>
-          </div>`,
-        );
-        marker.on('click', () => setSelected(s.index));
-        markersRef.current.set(String(s.index), marker);
-      }
-
-      const bounds = L.latLngBounds(boundsPoints);
-      boundsRef.current = bounds;
-      map.fitBounds(bounds, { padding: [46, 46], maxZoom: 15 });
+      layerGroupRef.current = L.layerGroup().addTo(map);
       setMapReady(true);
     })();
 
@@ -212,45 +221,159 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
       cancelled = true;
       markersRef.current.clear();
       boundsRef.current = null;
+      layerGroupRef.current = null;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
     };
-  }, [mode, anchor, portName, portMapsUrl, terminals, sights, labels]);
+  }, [mode, anchor]);
 
-  function focusMarker(target: number | 'terminal') {
+  // 2) Marker, Routenlinien & Bounds bei Filter- oder Datenwechsel aktualisieren
+  useEffect(() => {
+    if (mode !== 'live' || !mapReady || !mapRef.current || !layerGroupRef.current || !leafletRef.current) return;
+
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    const group = layerGroupRef.current;
+    group.clearLayers();
+    markersRef.current.clear();
+
+    const boundsPoints: Array<[number, number]> = [anchor];
+
+    // Gestrichelte Routenlinien zu den Haupt-Sehenswürdigkeiten
+    for (const s of visibleSights) {
+      boundsPoints.push(s.ll);
+      L.polyline([anchor, s.ll], {
+        color: '#0284c7',
+        weight: 2.5,
+        dashArray: '6 6',
+        opacity: 0.78,
+      }).addTo(group);
+    }
+
+    // Feine Verbindungslinien zu Märkten, Seilbahnen, Fähren & Ausflugszielen
+    for (const p of visiblePois) {
+      boundsPoints.push(p.ll);
+      L.polyline([anchor, p.ll], {
+        color: POI_COLORS[p.category],
+        weight: 1.8,
+        dashArray: '3 6',
+        opacity: 0.62,
+      }).addTo(group);
+    }
+
+    // Terminal-Marker
+    const termIcon = L.divIcon({
+      className: 'leaflet-port-pin-wrap',
+      html: `<div class="leaflet-port-pin terminal" title="${escapeHtml(labels.terminalLabel)}">⚓</div>`,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+      popupAnchor: [0, -18],
+    });
+    const termMarker = L.marker(anchor, { icon: termIcon, zIndexOffset: 300 }).addTo(group);
+    termMarker.bindPopup(
+      `<div class="leaflet-port-popup">
+        <strong>⚓ ${escapeHtml(portName)} – ${escapeHtml(labels.terminalLabel)}</strong>
+        <p>${escapeHtml(terminals.join(' · '))}</p>
+        <a href="${escapeHtml(portMapsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.openPortMaps)}</a>
+      </div>`,
+    );
+    termMarker.on('click', () => setSelected({ kind: 'terminal' }));
+    markersRef.current.set('terminal', termMarker);
+
+    // Sehenswürdigkeiten-Marker
+    for (const s of visibleSights) {
+      const sightIcon = L.divIcon({
+        className: 'leaflet-port-pin-wrap',
+        html: `<div class="leaflet-port-pin sight" title="${escapeHtml(s.name)}">${s.index + 1}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -16],
+      });
+      const marker = L.marker(s.ll, { icon: sightIcon, zIndexOffset: 200 }).addTo(group);
+      marker.bindPopup(
+        `<div class="leaflet-port-popup">
+          <strong>#${s.index + 1} ${escapeHtml(s.name)}</strong>
+          <div class="leaflet-popup-dist">${escapeHtml(labels.airDistance)}: ${escapeHtml(s.distanceLabel)}</div>
+          <p>${escapeHtml(s.description)}</p>
+          <div class="leaflet-popup-links">
+            <a href="${escapeHtml(s.walkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeWalk)}</a>
+            <a href="${escapeHtml(s.transitUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeTransit)}</a>
+            <a href="${escapeHtml(s.taxiUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeTaxi)}</a>
+          </div>
+        </div>`,
+      );
+      marker.on('click', () => setSelected({ kind: 'sight', index: s.index }));
+      markersRef.current.set(`sight-${s.index}`, marker);
+    }
+
+    // POI-Marker (Märkte mit Öffnungszeiten, Seilbahnen, Fähren, Ausflugsziele)
+    for (const p of visiblePois) {
+      const poiIcon = L.divIcon({
+        className: 'leaflet-port-pin-wrap',
+        html: `<div class="leaflet-port-pin poi-${p.category}" title="${escapeHtml(p.name)}">${POI_ICONS[p.category]}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -16],
+      });
+      const marker = L.marker(p.ll, { icon: poiIcon, zIndexOffset: 150 }).addTo(group);
+      const hoursHtml = p.hours
+        ? `<div class="leaflet-popup-hours">🕒 ${escapeHtml(labels.hoursLabel)}: ${escapeHtml(p.hours)}</div>`
+        : '';
+      marker.bindPopup(
+        `<div class="leaflet-port-popup">
+          <div class="leaflet-popup-cat">${POI_ICONS[p.category]} ${escapeHtml(labels.poiCategories[p.category])}</div>
+          <strong>${escapeHtml(p.name)}</strong>
+          <div class="leaflet-popup-dist">${escapeHtml(labels.airDistance)}: ${escapeHtml(p.distanceLabel)}</div>
+          ${hoursHtml}
+          <p>${escapeHtml(p.description)}</p>
+          <div class="leaflet-popup-links">
+            <a href="${escapeHtml(p.walkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeWalk)}</a>
+            <a href="${escapeHtml(p.transitUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeTransit)}</a>
+            <a href="${escapeHtml(p.taxiUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.routeTaxi)}</a>
+          </div>
+        </div>`,
+      );
+      marker.on('click', () => setSelected({ kind: 'poi', id: p.id }));
+      markersRef.current.set(`poi-${p.id}`, marker);
+    }
+
+    const bounds = L.latLngBounds(boundsPoints);
+    boundsRef.current = bounds;
+    map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
+  }, [mode, mapReady, anchor, portName, portMapsUrl, terminals, visibleSights, visiblePois, labels]);
+
+  function focusTarget(target: SelectedTarget) {
     setSelected(target);
     if (mode !== 'live' || !mapRef.current) return;
-    const key = target === 'terminal' ? 'terminal' : String(target);
+    const key =
+      target.kind === 'terminal'
+        ? 'terminal'
+        : target.kind === 'sight'
+          ? `sight-${target.index}`
+          : `poi-${target.id}`;
     const marker = markersRef.current.get(key);
     if (marker) {
       const ll = marker.getLatLng();
-      mapRef.current.flyTo(ll, Math.max(mapRef.current.getZoom(), 14), { duration: 0.5 });
+      mapRef.current.flyTo(ll, Math.max(mapRef.current.getZoom(), 14), { duration: 0.45 });
       marker.openPopup();
     }
   }
 
   function handleCenterAll() {
     if (mode !== 'live' || !mapRef.current || !boundsRef.current) return;
-    mapRef.current.fitBounds(boundsRef.current, { padding: [46, 46], maxZoom: 15 });
+    mapRef.current.fitBounds(boundsRef.current, { padding: [44, 44], maxZoom: 15 });
   }
 
-  const activeSight = typeof selected === 'number' ? sights[selected] : null;
+  const activeSight = selected.kind === 'sight' ? sights[selected.index] ?? null : null;
+  const activePoi = selected.kind === 'poi' ? pois.find((p) => p.id === selected.id) ?? null : null;
 
   return (
     <div className="card map-card">
+      {/* Kopfzeile: Live-OSM-Karte (Standard) vs. Übersichtskarte */}
       <div className="map-toolbar">
         <div className="map-mode-tabs" role="tablist" aria-label="Kartenmodus">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'overview'}
-            className={mode === 'overview' ? 'btn secondary map-tab-btn' : 'btn-outline map-tab-btn'}
-            onClick={() => setMode('overview')}
-          >
-            🧭 {labels.overviewBtn}
-          </button>
           <button
             type="button"
             role="tab"
@@ -259,6 +382,15 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
             onClick={() => setMode('live')}
           >
             🗺️ {labels.liveMapBtn}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'overview'}
+            className={mode === 'overview' ? 'btn secondary map-tab-btn' : 'btn-outline map-tab-btn'}
+            onClick={() => setMode('overview')}
+          >
+            🧭 {labels.overviewBtn}
           </button>
         </div>
 
@@ -274,11 +406,46 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
         </div>
       </div>
 
-      {mode === 'overview' ? (
+      {/* Kategorie-Filter für Sehenswürdigkeiten, Märkte, Seilbahnen, Fähren & Ausflugsziele */}
+      <div className="map-filter-bar" role="group" aria-label="Karten-Filter">
+        <button
+          type="button"
+          className={`map-filter-pill ${filter === 'all' ? 'active' : ''}`}
+          onClick={() => setFilter('all')}
+        >
+          {labels.filterAll} ({sights.length + pois.length})
+        </button>
+        <button
+          type="button"
+          className={`map-filter-pill ${filter === 'sight' ? 'active' : ''}`}
+          onClick={() => setFilter('sight')}
+        >
+          ★ {labels.filterSights} ({sights.length})
+        </button>
+        {availableCategories.map((cat) => {
+          const count = pois.filter((p) => p.category === cat).length;
+          return (
+            <button
+              key={cat}
+              type="button"
+              className={`map-filter-pill poi-pill-${cat} ${filter === cat ? 'active' : ''}`}
+              onClick={() => setFilter(cat)}
+            >
+              {POI_ICONS[cat]} {labels.poiCategories[cat]} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      {mode === 'live' ? (
+        <div className="live-map-wrap">
+          <div ref={mapElRef} className="leaflet-map-canvas" aria-label={`${portName} OpenStreetMap`} />
+        </div>
+      ) : (
         <div className="overview-map-wrap">
           <svg
             className="port-svg"
-            viewBox="0 0 680 340"
+            viewBox="0 0 680 350"
             role="img"
             aria-label={`${portName} – ${labels.overviewBtn}`}
           >
@@ -296,10 +463,10 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
               </filter>
             </defs>
 
-            <rect width="680" height="340" rx="12" fill="url(#seaGrad)" />
-            <rect width="680" height="340" rx="12" fill="url(#nauticalGrid)" />
+            <rect width="680" height="350" rx="12" fill="url(#seaGrad)" />
+            <rect width="680" height="350" rx="12" fill="url(#nauticalGrid)" />
 
-            {/* Dekorative nautische Kompassrose oben rechts */}
+            {/* Kompassrose */}
             <g transform="translate(636, 38)" aria-hidden="true">
               <circle cx="0" cy="0" r="20" fill="#ffffff" fillOpacity="0.92" stroke="#94a3b8" strokeWidth="1.2" />
               <polygon points="0,-13 3.5,-2 0,-5 -3.5,-2" fill="#0b1f3a" />
@@ -309,7 +476,7 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
               </text>
             </g>
 
-            {/* Koordinaten-Hinweis oben links */}
+            {/* Koordinaten oben links */}
             <g transform="translate(14, 24)" aria-hidden="true">
               <rect x="0" y="-14" width="168" height="20" rx="6" fill="#ffffff" fillOpacity="0.88" stroke="#cbd5e1" strokeWidth="1" />
               <text x="8" y="0" fontSize="10" fontWeight="600" fill="#334155">
@@ -317,135 +484,95 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
               </text>
             </g>
 
-            {/* Routen-Bögen + Luftlinien-Entfernung */}
-            {sightPts.map((pt, i) => {
-              const s = sights[i];
-              const isSelected = selected === i;
-              const midX = (terminalPt.x + pt.x) / 2;
-              const midY = (terminalPt.y + pt.y) / 2;
-              const dx = pt.x - terminalPt.x;
-              const dy = pt.y - terminalPt.y;
-              const distPx = Math.hypot(dx, dy) || 1;
-              // Leichte Kurvenwölbung, damit sich Linien & Distanz-Badges nicht überlagern
-              const bend = (i % 2 === 0 ? -1 : 1) * Math.min(28, distPx * 0.14);
-              const ctrlX = midX + (-dy / distPx) * bend;
-              const ctrlY = midY + (dx / distPx) * bend;
-              const labelX = 0.25 * terminalPt.x + 0.5 * ctrlX + 0.25 * pt.x;
-              const labelY = 0.25 * terminalPt.y + 0.5 * ctrlY + 0.25 * pt.y;
-
+            {/* Linien zu POIs */}
+            {poiPts.map((pt, i) => {
+              const p = visiblePois[i];
               return (
-                <g key={`arc-${i}`}>
-                  <path
-                    d={`M ${terminalPt.x} ${terminalPt.y} Q ${ctrlX} ${ctrlY} ${pt.x} ${pt.y}`}
-                    fill="none"
-                    stroke={isSelected ? '#d97706' : '#0284c7'}
-                    strokeWidth={isSelected ? 3 : 2}
-                    strokeDasharray="6 5"
-                    opacity={isSelected ? 0.95 : 0.72}
+                <line
+                  key={`poi-line-${p.id}`}
+                  x1={terminalPt.x}
+                  y1={terminalPt.y}
+                  x2={pt.x}
+                  y2={pt.y}
+                  stroke={POI_COLORS[p.category]}
+                  strokeWidth="1.6"
+                  strokeDasharray="3 5"
+                  opacity="0.55"
+                />
+              );
+            })}
+
+            {/* Linien zu Sehenswürdigkeiten */}
+            {sightPts.map((pt, i) => {
+              const s = visibleSights[i];
+              const isSelected = selected.kind === 'sight' && selected.index === s.index;
+              return (
+                <line
+                  key={`sight-line-${s.index}`}
+                  x1={terminalPt.x}
+                  y1={terminalPt.y}
+                  x2={pt.x}
+                  y2={pt.y}
+                  stroke={isSelected ? '#d97706' : '#0284c7'}
+                  strokeWidth={isSelected ? 2.8 : 2}
+                  strokeDasharray="6 5"
+                  opacity="0.8"
+                />
+              );
+            })}
+
+            {/* Terminal-Marker */}
+            <g
+              transform={`translate(${terminalPt.x}, ${terminalPt.y})`}
+              onClick={() => focusTarget({ kind: 'terminal' })}
+              style={{ cursor: 'pointer' }}
+            >
+              <circle cx="0" cy="0" r="16" fill="#0b1f3a" stroke="#ffffff" strokeWidth="3" filter="url(#pinShadow)" />
+              <text x="0" y="5" textAnchor="middle" fontSize="13" fill="#ffffff">
+                ⚓
+              </text>
+            </g>
+
+            {/* POI-Marker */}
+            {poiPts.map((pt, i) => {
+              const p = visiblePois[i];
+              const isSelected = selected.kind === 'poi' && selected.id === p.id;
+              return (
+                <g
+                  key={`svg-poi-${p.id}`}
+                  transform={`translate(${pt.x}, ${pt.y})`}
+                  onClick={() => focusTarget({ kind: 'poi', id: p.id })}
+                  style={{ cursor: 'pointer' }}
+                >
+                  {isSelected && <circle cx="0" cy="0" r="20" fill={POI_COLORS[p.category]} opacity="0.22" />}
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="13"
+                    fill={POI_COLORS[p.category]}
+                    stroke="#ffffff"
+                    strokeWidth="2.4"
+                    filter="url(#pinShadow)"
                   />
-                  {distPx > 65 && (
-                    <g transform={`translate(${labelX}, ${labelY})`}>
-                      <rect
-                        x="-28"
-                        y="-9"
-                        width="56"
-                        height="18"
-                        rx="9"
-                        fill={isSelected ? '#fef3c7' : '#ffffff'}
-                        stroke={isSelected ? '#f59e0b' : '#7dd3fc'}
-                        strokeWidth="1.2"
-                      />
-                      <text
-                        x="0"
-                        y="3.5"
-                        textAnchor="middle"
-                        fontSize="9.5"
-                        fontWeight="700"
-                        fill={isSelected ? '#92400e' : '#0369a1'}
-                      >
-                        {s.distanceLabel}
-                      </text>
-                    </g>
-                  )}
+                  <text x="0" y="4.5" textAnchor="middle" fontSize="11">
+                    {POI_ICONS[p.category]}
+                  </text>
                 </g>
               );
             })}
 
-            {/* Terminal-Marker (klickbar) */}
-            {(() => {
-              const isSelected = selected === 'terminal';
-              const halfW = 64;
-              const tDx =
-                terminalPt.x - halfW < 10
-                  ? 10 - (terminalPt.x - halfW)
-                  : terminalPt.x + halfW > 670
-                    ? 670 - (terminalPt.x + halfW)
-                    : 0;
-              return (
-                <g
-                  transform={`translate(${terminalPt.x}, ${terminalPt.y})`}
-                  onClick={() => focusMarker('terminal')}
-                  style={{ cursor: 'pointer' }}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${portName} ${labels.terminalLabel}`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      focusMarker('terminal');
-                    }
-                  }}
-                >
-                  {isSelected && <circle cx="0" cy="0" r="23" fill="#0b1f3a" opacity="0.16" />}
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="16"
-                    fill="#0b1f3a"
-                    stroke={isSelected ? '#f59e0b' : '#ffffff'}
-                    strokeWidth="3"
-                    filter="url(#pinShadow)"
-                  />
-                  <text x="0" y="5" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">
-                    ⚓
-                  </text>
-                  <rect x={-halfW + tDx} y="21" width={halfW * 2} height="20" rx="5" fill="#0b1f3a" opacity="0.94" />
-                  <text x={tDx} y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ffffff">
-                    {labels.terminalLabel}
-                  </text>
-                </g>
-              );
-            })()}
-
-            {/* Sehenswürdigkeiten-Marker (klickbar) */}
+            {/* Sehenswürdigkeiten-Marker */}
             {sightPts.map((pt, i) => {
-              const s = sights[i];
-              const isSelected = selected === i;
-              const shortLabel = s.name.length > 28 ? `${s.name.slice(0, 26)}…` : s.name;
-              const placeAbove = pt.y > 250;
-              const boxY = placeAbove ? -39 : 19;
-              const labelY = placeAbove ? -26 : 32;
-              const halfW = 86;
-              const dx =
-                pt.x - halfW < 10 ? 10 - (pt.x - halfW) : pt.x + halfW > 670 ? 670 - (pt.x + halfW) : 0;
-
+              const s = visibleSights[i];
+              const isSelected = selected.kind === 'sight' && selected.index === s.index;
               return (
                 <g
-                  key={`sight-pin-${i}`}
+                  key={`svg-sight-${s.index}`}
                   transform={`translate(${pt.x}, ${pt.y})`}
-                  onClick={() => focusMarker(i)}
+                  onClick={() => focusTarget({ kind: 'sight', index: s.index })}
                   style={{ cursor: 'pointer' }}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`#${i + 1} ${s.name}`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      focusMarker(i);
-                    }
-                  }}
                 >
-                  {isSelected && <circle cx="0" cy="0" r="22" fill="#d97706" opacity="0.2" />}
+                  {isSelected && <circle cx="0" cy="0" r="21" fill="#d97706" opacity="0.22" />}
                   <circle
                     cx="0"
                     cy="0"
@@ -456,27 +583,14 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
                     filter="url(#pinShadow)"
                   />
                   <text x="0" y="4.5" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#ffffff">
-                    {i + 1}
-                  </text>
-                  <rect
-                    x={-halfW + dx}
-                    y={boxY}
-                    width={halfW * 2}
-                    height="20"
-                    rx="5"
-                    fill={isSelected ? '#fffbeb' : '#ffffff'}
-                    stroke={isSelected ? '#f59e0b' : '#cbd5e1'}
-                    strokeWidth="1.2"
-                  />
-                  <text x={dx} y={labelY} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">
-                    {shortLabel}
+                    {s.index + 1}
                   </text>
                 </g>
               );
             })}
 
-            {/* Dynamischer Maßstabsbalken unten links */}
-            <g transform="translate(18, 316)" aria-hidden="true">
+            {/* Maßstabsbalken */}
+            <g transform="translate(18, 326)" aria-hidden="true">
               <rect x="-6" y="-14" width={barPx + 58} height="22" rx="6" fill="#ffffff" fillOpacity="0.9" stroke="#cbd5e1" strokeWidth="1" />
               <line x1="0" y1="0" x2={barPx} y2="0" stroke="#0b1f3a" strokeWidth="2.5" />
               <line x1="0" y1="-4" x2="0" y2="4" stroke="#0b1f3a" strokeWidth="2" />
@@ -486,41 +600,49 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
               </text>
             </g>
           </svg>
-
-          <p className="map-consent-hint">
-            {labels.clickMarkerHint} · {labels.liveMapConsent}
-          </p>
-        </div>
-      ) : (
-        <div className="live-map-wrap">
-          <div ref={mapElRef} className="leaflet-map-canvas" aria-label={`${portName} OpenStreetMap`} />
         </div>
       )}
 
-      {/* Schnellauswahl-Leiste für Terminal & Sehenswürdigkeiten */}
+      <p className="map-consent-hint" style={{ marginTop: '0.5rem' }}>
+        {labels.clickMarkerHint}
+      </p>
+
+      {/* Schnellauswahl-Chips für Terminal, Sehenswürdigkeiten & POIs */}
       <div className="map-chips" role="group" aria-label={portName}>
         <button
           type="button"
-          className={`map-chip ${selected === 'terminal' ? 'active' : ''}`}
-          onClick={() => focusMarker('terminal')}
+          className={`map-chip ${selected.kind === 'terminal' ? 'active' : ''}`}
+          onClick={() => focusTarget({ kind: 'terminal' })}
         >
           ⚓ {labels.terminalLabel}
         </button>
-        {sights.map((s) => (
+        {visibleSights.map((s) => (
           <button
-            key={s.name}
+            key={`chip-s-${s.index}`}
             type="button"
-            className={`map-chip ${selected === s.index ? 'active' : ''}`}
-            onClick={() => focusMarker(s.index)}
+            className={`map-chip ${selected.kind === 'sight' && selected.index === s.index ? 'active' : ''}`}
+            onClick={() => focusTarget({ kind: 'sight', index: s.index })}
           >
             <span className="map-chip-num">{s.index + 1}</span>
             <span>{s.name}</span>
             <small>· {s.distanceLabel}</small>
           </button>
         ))}
+        {visiblePois.map((p) => (
+          <button
+            key={`chip-p-${p.id}`}
+            type="button"
+            className={`map-chip poi-chip-${p.category} ${selected.kind === 'poi' && selected.id === p.id ? 'active' : ''}`}
+            onClick={() => focusTarget({ kind: 'poi', id: p.id })}
+          >
+            <span>{POI_ICONS[p.category]}</span>
+            <span>{p.name}</span>
+            <small>· {p.distanceLabel}</small>
+          </button>
+        ))}
       </div>
 
-      {/* Aktive Detail-Leiste für den gewählten Punkt */}
+      {/* Aktive Detail-Leiste */}
       <div className="map-detail-bar">
         {activeSight ? (
           <>
@@ -542,6 +664,35 @@ export default function InteractivePortMap({ portName, anchor, portMapsUrl, term
                 {labels.routeTransit}
               </a>
               <a className="btn-outline" href={activeSight.taxiUrl} target="_blank" rel="noopener noreferrer">
+                {labels.routeTaxi}
+              </a>
+            </div>
+          </>
+        ) : activePoi ? (
+          <>
+            <div className="map-detail-head">
+              <strong>
+                {POI_ICONS[activePoi.category]} {activePoi.name}
+              </strong>
+              <span className={`badge poi-badge-${activePoi.category}`}>{labels.poiCategories[activePoi.category]}</span>
+              <span className="badge">
+                {labels.airDistance}: {activePoi.distanceLabel}
+              </span>
+            </div>
+            {activePoi.hours && (
+              <div className="poi-hours-line">
+                <strong>🕒 {labels.hoursLabel}:</strong> {activePoi.hours}
+              </div>
+            )}
+            <p className="map-detail-desc">{activePoi.description}</p>
+            <div className="route-actions">
+              <a className="btn-outline" href={activePoi.walkUrl} target="_blank" rel="noopener noreferrer">
+                {labels.routeWalk}
+              </a>
+              <a className="btn-outline" href={activePoi.transitUrl} target="_blank" rel="noopener noreferrer">
+                {labels.routeTransit}
+              </a>
+              <a className="btn-outline" href={activePoi.taxiUrl} target="_blank" rel="noopener noreferrer">
                 {labels.routeTaxi}
               </a>
             </div>
