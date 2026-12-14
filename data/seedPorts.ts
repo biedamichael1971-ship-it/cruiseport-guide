@@ -305,6 +305,117 @@ const RAW: RawPort[] = [
     tip: ['Cross Dubai Creek by traditional abra for a small fare.', 'Den Dubai Creek mit dem traditionellen Abra für wenig Geld überqueren.'],
     shop: ['Gold Souk & Spice Souk', 'Traditional markets in Deira.', 'Traditionelle Märkte in Deira.'],
   },
+  // ---------- Norwegische Fjorde ----------
+  {
+    slug: 'bergen', name: 'Bergen', cc: 'NO', locode: 'NOBGO', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Skolten Cruise Terminal (Skoltegrunnskaien)', 'Bontelabo', 'Jekteviken'],
+    sights: [
+      ['Bryggen (UNESCO Wharf)', 'Colourful Hanseatic wooden wharf along the Vågen harbour, about 10 minutes on foot from Skolten.', 'Bunte Hanse-Holzhäuser am Hafenbecken Vågen (UNESCO-Welterbe), ca. 10 Gehminuten ab Skolten.'],
+      ['Fløibanen & Mount Fløyen', 'Funicular to 320 m above Bergen with panoramic views over the city, harbour and surrounding fjords.', 'Standseilbahn auf den 320 m hohen Hausberg Fløyen mit Panoramablick über Stadt, Hafen und Fjorde.'],
+    ],
+    feature: ['Gateway to the Norwegian Fjords and Norway’s busiest cruise port; pack a rain jacket as weather changes quickly.', 'Tor zu den Norwegischen Fjorden und meistangelaufener Kreuzfahrthafen Norwegens; Regenjacke einpacken – das Wetter wechselt schnell.'],
+    tip: ['Walk through the quiet cobbled lanes of Sandviken or Nordnes behind Bryggen for authentic wooden houses.', 'Durch die ruhigen Kopfsteinpflastergassen von Sandviken oder Nordnes hinter Bryggen spazieren – typische Holzhäuser ohne Gedränge.'],
+    shop: ['Torget Fish Market & Bryggen Workshops', 'Fresh seafood stalls at the waterfront and Nordic wool/craft boutiques inside Bryggen.', 'Fischmarkt am Hafenbecken und kleine Werkstätten für norwegische Wolle und Kunsthandwerk in Bryggen.'],
+  },
+  {
+    slug: 'geiranger', name: 'Geiranger', cc: 'NO', locode: 'NOGEI', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Geiranger SeaWalk (Floating Pier)', 'Geiranger Tender Pier (Geirangerfjord)'],
+    sights: [
+      ['Flydalsjuvet & Dalsnibba Skywalk', 'Iconic fjord viewpoints above Geiranger; Dalsnibba sits at 1,500 m with sweeping alpine and fjord panoramas.', 'Berühmte Fjord-Aussichtspunkte über Geiranger; der Dalsnibba auf 1.500 m bietet weite Gletscher- und Fjordpanoramen.'],
+      ['Seven Sisters Waterfall & Eagle Road (Ørnevegen)', 'Dramatic waterfalls plunging into the UNESCO Geirangerfjord and eleven hairpin bends up the Eagle Road.', 'Spektakuläre Wasserfälle „Die Sieben Schwestern“ im UNESCO-Geirangerfjord und die elf Kehren der Adlerstraße (Ørnevegen).'],
+    ],
+    feature: ['UNESCO World Heritage fjord; ships dock at the movable SeaWalk or anchor and tender directly into the village.', 'UNESCO-Weltnaturerbe; Schiffe nutzen den ausfahrbaren SeaWalk oder ankern und tendern direkt ins kleine Dorfzentrum.'],
+    tip: ['Walk the Waterfall Walk (Fossevandring) wooden staircase from the pier up to the Norwegian Fjord Centre for great views without a bus.', 'Den Holztreppen-Weg „Fossevandring“ direkt am Wasserfall entlang bis zum Norsk Fjordsenter hochlaufen – tolle Aussicht ganz ohne Bus.'],
+    shop: ['Geiranger Sjokolade & Village Boutiques', 'Handmade Norwegian fjord chocolate and wool knitwear right next to the pier.', 'Handgemachte norwegische Fjord-Schokolade und Wollpullover direkt neben dem Anleger.'],
+  },
+  {
+    slug: 'flam', name: 'Flåm', cc: 'NO', locode: 'NOFLA', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Flåm Cruise Pier (Aurlandsfjord)'],
+    sights: [
+      ['Flåm Railway (Flåmsbana)', 'One of the world’s steepest standard-gauge railways climbing from fjord level to Myrdal past Kjosfossen waterfall.', 'Eine der steilsten Normalspurbahnen der Welt – vom Fjord hinauf nach Myrdal mit Halt am Wasserfall Kjosfossen.'],
+      ['Stegastein Viewpoint & Nærøyfjord', 'Cantilevered wooden platform 650 m above the Aurlandsfjord and boat cruises into the narrow UNESCO Nærøyfjord.', 'Freischwebende Aussichtsplattform 650 m über dem Aurlandsfjord sowie Bootsfahrten in den engen UNESCO-Nærøyfjord.'],
+    ],
+    feature: ['The ship berths right beside the Flåmsbana station – book train tickets early in high season as departures sell out.', 'Das Schiff liegt direkt neben dem Bahnhof der Flåmbahn – Tickets in der Hauptsaison unbedingt frühzeitig buchen.'],
+    tip: ['Rent an e-bike or walk the flat valley road to the 17th-century Flåm wooden church (about 3 km from the pier).', 'Ein E-Bike leihen oder den ebenen Talweg (ca. 3 km) zur historischen Holzkirche von Flåm aus dem 17. Jahrhundert spazieren.'],
+    shop: ['Mall of Norway & Ægir Brewery', 'Norwegian knitwear, outdoor gear and craft beer in a Viking-style hall right at the harbour.', 'Norwegische Strickmode, Outdoor-Ausrüstung und Craft-Bier in einer Wikingerhalle direkt am Hafen.'],
+  },
+  {
+    slug: 'stavanger', name: 'Stavanger', cc: 'NO', locode: 'NOSVG', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Strandkaien Cruise Terminal', 'Skagenkaien (Vågen Harbour)'],
+    sights: [
+      ['Lysefjord & Preikestolen (Pulpit Rock)', 'Scenic fjord cruises under the 604 m vertical cliff or guided hikes up to the famous rock plateau.', 'Fjordfahrten unterhalb der 604 m hohen Felswand oder geführte Wanderungen hinauf zum berühmten Preikestolen-Plateau.'],
+      ['Gamle Stavanger (Old Town)', 'Over 170 preserved white wooden houses from the 18th and 19th centuries right next to Strandkaien.', 'Über 170 erhaltene weiße Holzhäuser aus dem 18. und 19. Jahrhundert direkt neben dem Kai Strandkaien.'],
+    ],
+    feature: ['Ships dock right in the city centre at Vågen harbour – Old Town and fjord boats are just steps away.', 'Schiffe legen mitten im Zentrum am Hafenbecken Vågen an – Altstadt und Lysefjord-Boote sind nur wenige Schritte entfernt.'],
+    tip: ['Visit the Norwegian Petroleum Museum for an interactive look at Norway’s North Sea history, especially on rainy days.', 'Das Norwegische Ölmuseum lohnt sich besonders bei Regenwetter mit spannenden Einblicken in die Nordsee-Geschichte.'],
+    shop: ['Øvre Holmegate (Fargegaten)', 'Colourful pedestrian street with independent cafés, vintage boutiques and local design shops.', 'Bunte Fußgängerstraße („Fargegaten“) mit kleinen Cafés, Boutiquen und lokalem Design.'],
+  },
+  {
+    slug: 'alesund', name: 'Ålesund', cc: 'NO', locode: 'NOAES', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Stornespiren Cruise Pier', 'Skansekaia'],
+    sights: [
+      ['Mount Aksla Viewpoint (Fjellstua)', 'Climb 418 steps from Byparken (or take the road train) for the classic postcard view over Ålesund and the Sunnmøre Alps.', '418 Stufen ab dem Byparken (oder mit dem Stadtzug) zum Postkartenblick über Ålesund, Inseln und Sunnmøre-Alpen.'],
+      ['Art Nouveau Centre (Jugendstilsenteret)', 'Museum in a former 1907 pharmacy documenting the city’s rebuild in Art Nouveau style after the 1904 fire.', 'Museum in einer Apotheke von 1907 über den Jugendstil-Wiederaufbau nach dem Stadtbrand von 1904.'],
+    ],
+    feature: ['Famous Art Nouveau town spread across islands; cruise ships dock within a 5-minute walk of the centre.', 'Berühmte Jugendstil-Stadt auf mehreren Inseln; Kreuzfahrtschiffe legen nur 5 Gehminuten vom Zentrum entfernt an.'],
+    tip: ['Walk along Brosundet canal at the harbour to spot historic fishing boats and ornate Art Nouveau facades.', 'Am Brosundet-Kanal entlangspazieren – hier liegen historische Fischerboote direkt vor den verzierten Jugendstil-Fassaden.'],
+    shop: ['Kongens gate & Apotekergata', 'Pedestrian shopping streets with Norwegian knitwear, ceramics and bakery cafés.', 'Fußgängerzonen mit norwegischer Strickmode, Keramik und gemütlichen Bäckerei-Cafés.'],
+  },
+  {
+    slug: 'olden', name: 'Olden', cc: 'NO', locode: 'NOOLD', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Olden Cruise Pier (Nordfjord)'],
+    sights: [
+      ['Briksdalsbreen Glacier (Jostedalsbreen)', 'Iconic glacier arm reached via the scenic Oldedalen valley plus a 45-minute walk or Troll Car ride.', 'Bekannter Gletscherarm im Jostedalsbreen-Nationalpark, erreichbar durch das Oldedalen plus 45 Min. Fußweg oder Troll-Car.'],
+      ['Loen Skylift (Mount Hoven)', 'Steep cable car in neighbouring Loen ascending 1,011 m in five minutes with sweeping views over the Nordfjord.', 'Steile Pendelbahn im Nachbarort Loen – in 5 Minuten auf 1.011 m Höhe mit gewaltigem Blick über den Nordfjord.'],
+    ],
+    feature: ['Peaceful Nordfjord village surrounded by turquoise glacial lakes and steep peaks; shuttles depart directly from the pier.', 'Ruhiges Nordfjord-Dorf umgeben von türkisfarbenen Gletscherseen und steilen Gipfeln; Shuttlebusse fahren direkt am Pier ab.'],
+    tip: ['Take the local glacier bus early in the morning before the main tour coaches arrive at Briksdalsbreen.', 'Den lokalen Gletscherbus früh morgens nehmen, bevor die großen Ausflugsgruppen am Briksdalsbreen eintreffen.'],
+    shop: ['Olden Pier Shops & Local Wool Outlet', 'Traditional Dale of Norway knitwear, outdoor jackets and souvenirs right by the terminal.', 'Traditionelle Dale-of-Norway-Pullover, Outdoor-Jacken und Souvenirs direkt am Anleger.'],
+  },
+  {
+    slug: 'eidfjord', name: 'Eidfjord', cc: 'NO', locode: 'NOEID', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Eidfjord Cruise Pier (Hardangerfjord)'],
+    sights: [
+      ['Vøringsfossen Waterfall', 'Norway’s most famous waterfall with a 182 m drop and a dramatic stepped viewing bridge across the gorge.', 'Norwegens berühmtester Wasserfall (182 m Fallhöhe) mit spektakulärer Treppenbrücke über die Måbødalen-Schlucht.'],
+      ['Norwegian Nature Centre Hardanger', 'Interactive exhibition and panoramic cinema about the Hardangervidda mountain plateau in nearby Øvre Eidfjord.', 'Interaktive Ausstellung und Panoramakino rund um die Hardangervidda-Hochebene im nahen Øvre Eidfjord.'],
+    ],
+    feature: ['Small village at the eastern end of the Hardangerfjord; ships dock right at the promenade with views of snow-capped peaks.', 'Kleines Dorf am Ende des Hardangerfjords; Schiffe liegen direkt an der Promenade mit Blick auf schneebedeckte Gipfel.'],
+    tip: ['Walk up to the historic Eidfjord Old Church (around 1309) and follow the riverside trail toward Eidfjordvatnet.', 'Zur mittelalterlichen Alten Kirche von Eidfjord (um 1309) spazieren und dem Flussweg Richtung Eidfjordvatnet folgen.'],
+    shop: ['Eidfjord Pier Crafts & Local Bakery', 'Regional Hardanger cider specialties, knitwear and Norwegian cinnamon buns near the quay.', 'Regionale Hardanger-Spezialitäten, Strickwaren und frische Zimtschnecken direkt am Kai.'],
+  },
+  {
+    slug: 'haugesund', name: 'Haugesund', cc: 'NO', locode: 'NOHAU', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Garpaskjær Cruise Pier'],
+    sights: [
+      ['Avaldsnes Viking Farm (Nordvegen)', 'Historic seat of Norway’s first Viking kings on Karmøy island with reconstructed Viking longhouses.', 'Historischer Königssitz der ersten norwegischen Wikingerkönige auf der Insel Karmøy mit rekonstruiertem Wikingerdorf.'],
+      ['Haraldshaugen & Åkrafjorden (Langfoss)', 'National monument to King Harald Fairhair by the coast, plus fjord excursions to the 612 m Langfoss waterfall.', 'Nationaldenkmal für König Harald Schönhaar an der Küste sowie Ausflüge zum 612 m hohen Wasserfall Langfoss am Åkrafjord.'],
+    ],
+    feature: ['Birthplace of Norway’s Viking kings; port shuttle connects Garpaskjær pier to the town centre in minutes.', 'Wiege der norwegischen Wikingerkönige; ein Hafen-Shuttle verbindet den Garpaskjær-Kai in wenigen Minuten mit dem Zentrum.'],
+    tip: ['Take a side trip to Skudeneshavn on southern Karmøy – one of Norway’s best-preserved white wooden sailing towns.', 'Abstecher nach Skudeneshavn im Süden von Karmøy – eine der besterhaltenen weißen Holzhaus-Seglerstädte Norwegens.'],
+    shop: ['Haraldsgata Pedestrian Street', 'Norway’s longest pedestrian street with Scandinavian fashion, cafés and harbour promenade dining.', 'Norwegens längste Fußgängerzone mit skandinavischer Mode, Cafés und Restaurants an der Hafenpromenade.'],
+  },
+  {
+    slug: 'nordfjordeid', name: 'Nordfjordeid', cc: 'NO', locode: 'NONFE', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Nordfjordeid SeaWalk Cruise Pier (Nordfjord)'],
+    sights: [
+      ['Sagastad Viking Centre (Myklebust Ship)', 'Full-scale 30-metre reconstruction of Norway’s largest known Viking ship, right beside the cruise pier.', 'Originalgetreuer 30-Meter-Nachbau des größten bekannten Wikingerschiffs Norwegens (Myklebust-Schiff), direkt am Pier.'],
+      ['Norwegian Fjord Horse Centre & Eidsgata', 'Home of the iconic Norwegian Fjord horse breed and a charming historic street of wooden buildings.', 'Zentrum der berühmten norwegischen Fjordpferde sowie die historische Holzhaus-Gasse Eidsgata.'],
+    ],
+    feature: ['Modern SeaWalk pier on the Nordfjord within walking distance of the village and the Sagastad Viking museum.', 'Moderner SeaWalk-Anleger am Nordfjord in direkter Laufweite zum Ort und zum Wikingermuseum Sagastad.'],
+    tip: ['Combine Sagastad with a relaxed walk along Eidsgata and a stop at a local bakery for skillingsboller.', 'Sagastad mit einem entspannten Spaziergang durch die Eidsgata und frischen Skillingsboller (Zimtschnecken) verbinden.'],
+    shop: ['Eidsgata Historic Wooden Street', 'Small family-run shops, galleries and Norwegian crafts in colourful 19th-century wooden houses.', 'Kleine familiengeführte Läden, Galerien und norwegisches Kunsthandwerk in bunten Holzhäusern des 19. Jh.'],
+  },
+  {
+    slug: 'molde', name: 'Molde', cc: 'NO', locode: 'NOMOL', region: 'norwegian-fjords', tz: 'Europe/Oslo', cur: 'NOK',
+    terminals: ['Storkaia Cruise Pier (Romsdalsfjord)'],
+    sights: [
+      ['Atlantic Ocean Road (Atlanterhavsveien)', 'Famous coastal highway leaping across eight bridges over islets and skerries, about 1 hour north of Molde.', 'Berühmte Atlantikstraße über acht Brücken von Insel zu Insel im offenen Meer, rund 1 Stunde nördlich von Molde.'],
+      ['Varden Viewpoint (Molde Panorama)', '407 m hilltop viewpoint overlooking the Romsdalsfjord and the famous panorama of 222 mountain peaks.', 'Aussichtspunkt auf 407 m Höhe über dem Romsdalsfjord mit dem berühmten Molde-Panorama auf 222 Berggipfel.'],
+    ],
+    feature: ['Known as the “Town of Roses” on the Romsdalsfjord; starting point for Atlantic Ocean Road and Trollstigen tours.', 'Bekannt als „Stadt der Rosen“ am Romsdalsfjord; Ausgangspunkt für Touren zur Atlantikstraße und zum Trollstigen.'],
+    tip: ['Visit the Romsdal Museum (one of Norway’s largest open-air folk museums), about a 15-minute walk from the pier.', 'Das Romsdalsmuseum (eines der größten Freilichtmuseen Norwegens) liegt nur etwa 15 Gehminuten vom Anleger entfernt.'],
+    shop: ['Storgata & Roseby Shopping', 'Central promenade shops, Norwegian outdoor brands and cafés facing the Romsdalsfjord.', 'Geschäfte in der Storgata, norwegische Outdoor-Marken und Cafés direkt am Romsdalsfjord.'],
+  },
 ];
 
 const FLEET: Array<{ ship: string; line: string }> = [

@@ -32,6 +32,7 @@ export type Loc = Partial<Record<Lang, string>>;
 export type RegionKey =
   | 'mediterranean'
   | 'northern-europe'
+  | 'norwegian-fjords'
   | 'north-america'
   | 'caribbean'
   | 'asia-pacific'

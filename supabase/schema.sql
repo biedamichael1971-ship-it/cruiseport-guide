@@ -13,13 +13,19 @@ create table if not exists public.ports (
   country_code     char(2) not null,
   locode           text not null unique,
   region           text not null check (region in
-                     ('mediterranean','northern-europe','north-america','caribbean','asia-pacific','middle-east')),
+                     ('mediterranean','northern-europe','norwegian-fjords','north-america','caribbean','asia-pacific','middle-east')),
   timezone         text not null,
   currency         char(3) not null,
   google_place_id  text,
   google_maps_uri  text,
   is_seed          boolean not null default true,
   updated_at       timestamptz not null default now()
+);
+
+-- Falls Tabelle ports bereits existiert, Region-Check idempotent aktualisieren:
+alter table public.ports drop constraint if exists ports_region_check;
+alter table public.ports add constraint ports_region_check check (
+  region in ('mediterranean','northern-europe','norwegian-fjords','north-america','caribbean','asia-pacific','middle-east')
 );
 
 -- ---------- Übersetzungen (7 Sprachen) ----------
@@ -108,3 +114,129 @@ begin
     execute format('create policy "public read" on public.%I for select using (true)', t);
   end loop;
 end $$;
+
+-- ============================================================
+-- Kunden-Tipps pro Hafen (anonyme Einreichung, Webadmin-Moderation,
+-- maximal 3 freigegebene Tipps je Hafen)
+-- ============================================================
+
+-- ---------- Webadmin-E-Mail-Liste ----------
+create table if not exists public.tip_admins (
+  email text primary key
+);
+alter table public.tip_admins enable row level security;
+
+-- Standard-Admin-Adressen eintragen (bei Bedarf weitere per INSERT ergänzen):
+insert into public.tip_admins (email) values
+  ('webmaster@ambergsulzbach.de'),
+  ('bieda.michael.1971@gmail.com'),
+  ('michael.bieda.1971@gmail.com')
+on conflict (email) do nothing;
+
+-- Hilfsfunktion: prüft, ob der angemeldete Supabase-Nutzer ein Webadmin ist
+create or replace function public.is_tip_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+    from public.tip_admins a
+    where lower(a.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- ---------- Kunden-Tipps ----------
+create table if not exists public.port_customer_tips (
+  id           uuid primary key default gen_random_uuid(),
+  port_slug    text not null check (char_length(trim(port_slug)) between 2 and 80),
+  author_name  text not null check (char_length(trim(author_name)) between 2 and 60),
+  tip_text     text not null check (char_length(trim(tip_text)) between 10 and 600),
+  lang         text not null default 'de' check (lang in ('de','en','fr','es','zh','ja','ru')),
+  status       text not null default 'pending' check (status in ('pending','approved')),
+  created_at   timestamptz not null default now(),
+  approved_at  timestamptz
+);
+
+create index if not exists port_customer_tips_slug_status_idx
+  on public.port_customer_tips (port_slug, status, created_at desc);
+
+-- Datenbank-Trigger: maximal 3 freigegebene Tipps pro Hafen
+create or replace function public.enforce_max_three_approved_tips()
+returns trigger
+language plpgsql
+as $$
+declare
+  approved_count integer;
+begin
+  if new.status = 'approved' then
+    -- Serialisiert parallele Freigaben pro Hafen
+    perform pg_advisory_xact_lock(hashtext('port_tips:' || new.port_slug));
+    select count(*)
+      into approved_count
+      from public.port_customer_tips
+     where port_slug = new.port_slug
+       and status = 'approved'
+       and id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid);
+
+    if approved_count >= 3 then
+      raise exception 'MAX_TIPS_REACHED: Maximal 3 freigegebene Tipps pro Hafen erlaubt.';
+    end if;
+
+    if new.approved_at is null then
+      new.approved_at := now();
+    end if;
+  else
+    new.approved_at := null;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_enforce_max_three_approved_tips on public.port_customer_tips;
+create trigger trg_enforce_max_three_approved_tips
+  before insert or update on public.port_customer_tips
+  for each row execute function public.enforce_max_three_approved_tips();
+
+-- Row Level Security für Kunden-Tipps
+alter table public.port_customer_tips enable row level security;
+
+drop policy if exists "public read approved tips" on public.port_customer_tips;
+create policy "public read approved tips"
+  on public.port_customer_tips
+  for select
+  to anon, authenticated
+  using (status = 'approved');
+
+drop policy if exists "public submit pending tips" on public.port_customer_tips;
+create policy "public submit pending tips"
+  on public.port_customer_tips
+  for insert
+  to anon, authenticated
+  with check (status = 'pending' and approved_at is null);
+
+drop policy if exists "admin read all tips" on public.port_customer_tips;
+create policy "admin read all tips"
+  on public.port_customer_tips
+  for select
+  to authenticated
+  using (public.is_tip_admin());
+
+drop policy if exists "admin update tips" on public.port_customer_tips;
+create policy "admin update tips"
+  on public.port_customer_tips
+  for update
+  to authenticated
+  using (public.is_tip_admin())
+  with check (public.is_tip_admin());
+
+drop policy if exists "admin delete tips" on public.port_customer_tips;
+create policy "admin delete tips"
+  on public.port_customer_tips
+  for delete
+  to authenticated
+  using (public.is_tip_admin());
+

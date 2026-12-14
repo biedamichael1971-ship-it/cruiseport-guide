@@ -170,9 +170,11 @@ const datenschutzDe: LegalDoc = {
       ],
     },
     {
-      h: '7. Datenquellen im Hintergrund (ohne Nutzerdaten)',
+      h: '7. Kunden-Tipps & Datenbank (Supabase)',
       p: [
-        'Zur täglichen Aktualisierung werden serverseitig Dienste wie Supabase (Datenbank) und DeepL (Übersetzung) genutzt. Dabei werden ausschließlich redaktionelle Inhalte und öffentliche Hafen-/Bewertungsdaten verarbeitet – keine personenbezogenen Daten der Besucher.',
+        'Auf den Hafenseiten können Besucher ohne Anmeldung freiwillig eigene Hafen-Tipps einreichen (angegebener Name bzw. Pseudonym und Tipp-Text). Diese Einträge werden bei Supabase (Supabase, Inc.) gespeichert, zunächst nicht öffentlich angezeigt und erst nach Prüfung und Freigabe durch den Webadmin veröffentlicht (maximal 3 Tipps je Hafen).',
+        `Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch Absenden) bzw. Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Moderation hilfreicher Reisehinweise). Sie können jederzeit per E-Mail an ${PH.mail} die Löschung Ihres veröffentlichten Tipps verlangen.`,
+        'Zusätzlich werden serverseitig Dienste wie Supabase und DeepL zur täglichen Aktualisierung redaktioneller Hafen- und Übersetzungsdaten genutzt.',
       ],
     },
     {
@@ -242,9 +244,11 @@ const datenschutzEn: LegalDoc = {
       ],
     },
     {
-      h: '7. Background data sources (no visitor data)',
+      h: '7. Traveller tips & database (Supabase)',
       p: [
-        'For the daily update, services such as Supabase (database) and DeepL (translation) are used server-side. Only editorial content and public port/review data are processed – no personal data of visitors.',
+        'On port pages, visitors may voluntarily submit port tips without creating an account (chosen name/pseudonym and tip text). Submissions are stored via Supabase (Supabase, Inc.), remain hidden while pending, and are only published after review and approval by the web admin (maximum 3 published tips per port).',
+        `Legal basis: Art. 6(1)(a) GDPR (consent upon submission) and Art. 6(1)(f) GDPR (operating and moderating helpful travel advice). You may request deletion of your published tip at any time by emailing ${PH.mail}.`,
+        'In addition, Supabase and DeepL may be used server-side for daily updates of editorial port and translation data.',
       ],
     },
     {

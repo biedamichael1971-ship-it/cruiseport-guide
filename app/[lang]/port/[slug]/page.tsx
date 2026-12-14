@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import CruiseLines from '../../../../components/CruiseLines';
+import CustomerTips from '../../../../components/CustomerTips';
 import PortInfoSection from '../../../../components/PortInfoSection';
 import PortMap from '../../../../components/PortMap';
 import UnverbindlichBanner from '../../../../components/UnverbindlichBanner';
@@ -11,7 +12,7 @@ import {
   withAffiliateParams,
 } from '../../../../lib/affiliateLinks';
 import { getPort, getPorts } from '../../../../lib/data';
-import { countryName, dict, formatDate, formatDuration, formatPrice, pick } from '../../../../lib/i18n';
+import { LOCALES, countryName, dict, formatDate, formatDuration, formatPrice, pick } from '../../../../lib/i18n';
 import { OG_LOCALE, SITE_NAME, absoluteUrl, alternatesFor, jsonLdString, localePath, safeHttpsUrl } from '../../../../lib/site';
 import { LANGS, isLang, type Excursion, type Lang, type Port } from '../../../../lib/types';
 
@@ -205,6 +206,7 @@ export default async function PortPage({ params }: { params: Promise<{ lang: str
           <a href="#city-map">{d.navMap}</a>
           <a href="#history-extra">{d.navHistory}</a>
           <a href="#reviews">{d.navReviews}</a>
+          <a href="#customer-tips">{d.navCustomerTips}</a>
           <a href="#cruise-lines">{d.navCruises}</a>
         </nav>
 
@@ -415,6 +417,33 @@ export default async function PortPage({ params }: { params: Promise<{ lang: str
             </div>
           </section>
         )}
+
+        <CustomerTips
+          portSlug={port.slug}
+          portName={port.name}
+          lang={lang}
+          locale={LOCALES[lang]}
+          labels={{
+            title: d.customerTipsTitle,
+            intro: d.customerTipsIntro,
+            empty: d.customerTipsEmpty,
+            slotsTemplate: d.customerTipsSlots(9991, 9992).replace('9991', '{used}').replace('9992', '{max}'),
+            fullNote: d.customerTipsFullNote,
+            formTitle: d.customerTipsFormTitle,
+            nameLabel: d.customerTipsNameLabel,
+            namePlaceholder: d.customerTipsNamePlaceholder,
+            textLabel: d.customerTipsTextLabel,
+            textPlaceholder: d.customerTipsTextPlaceholder,
+            submit: d.customerTipsSubmit,
+            submitting: d.customerTipsSubmitting,
+            noLoginNote: d.customerTipsNoLoginNote,
+            success: d.customerTipsSuccess,
+            errorValidation: d.customerTipsErrorValidation,
+            errorGeneric: d.customerTipsErrorGeneric,
+            setupNote: d.customerTipsSetupNote,
+            loading: d.customerTipsLoading,
+          }}
+        />
 
         <CruiseLines lang={lang} callingLines={calls.map((c) => c.line)} />
       </div>

@@ -12,6 +12,7 @@ export default function Footer({ lang }: { lang: Lang }) {
           <Link href={`/${lang}/`}>{d.navHome}</Link>
           <Link href={`/${lang}/impressum/`}>{d.navImprint}</Link>
           <Link href={`/${lang}/datenschutz/`}>{d.navPrivacy}</Link>
+          <Link href={`/${lang}/admin/`}>{d.navAdmin}</Link>
         </nav>
         <UnverbindlichBanner lang={lang} variant="panel" />
         <p>{d.footerAffiliate}</p>

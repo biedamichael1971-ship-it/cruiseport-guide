@@ -741,3 +741,182 @@ input[type='search'] {
   color: var(--text);
   font-size: 0.92rem;
 }
+
+/* ---------- Kunden-Tipps & Webadmin-Moderation ---------- */
+.tips-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.tips-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.tip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.tip-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tip-card-head small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.tip-card-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.94rem;
+}
+.tip-notice-box {
+  background: var(--sand);
+  color: var(--sand-text);
+  border: 1px solid var(--sand-border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
+  margin: 0 0 1rem;
+}
+.tip-form {
+  display: grid;
+  gap: 0.85rem;
+}
+.tip-form h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.tip-form-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.tip-field {
+  display: grid;
+  gap: 0.35rem;
+}
+.tip-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.tip-char-count {
+  font-weight: 400;
+  color: var(--muted);
+}
+.tip-field input[type='text'],
+.tip-field input[type='email'],
+.tip-field input[type='password'],
+.tip-field textarea {
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  width: 100%;
+}
+.tip-field textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.tip-feedback {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.tip-feedback.ok {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.tip-feedback.err {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+.btn.danger {
+  background: #dc2626;
+}
+.btn.danger:hover {
+  background: #b91c1c;
+}
+.btn:disabled,
+.btn-outline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.admin-login-card {
+  max-width: 520px;
+  margin-inline: auto;
+  display: grid;
+  gap: 0.85rem;
+}
+.admin-toolbar {
+  display: grid;
+  gap: 1rem;
+}
+.admin-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.admin-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-tip-list {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.admin-tip-card {
+  display: grid;
+  gap: 0.4rem;
+}
+.admin-tip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.admin-port-link {
+  font-weight: 700;
+  color: var(--navy);
+}
+.admin-tip-author {
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+  color: var(--navy);
+}
+

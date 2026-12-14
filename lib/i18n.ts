@@ -97,6 +97,26 @@ export interface Dict {
   navHistory: string;
   navReviews: string;
   navCruises: string;
+  navCustomerTips: string;
+  navAdmin: string;
+  customerTipsTitle: string;
+  customerTipsIntro: string;
+  customerTipsEmpty: string;
+  customerTipsSlots: (used: number, max: number) => string;
+  customerTipsFullNote: string;
+  customerTipsFormTitle: string;
+  customerTipsNameLabel: string;
+  customerTipsNamePlaceholder: string;
+  customerTipsTextLabel: string;
+  customerTipsTextPlaceholder: string;
+  customerTipsSubmit: string;
+  customerTipsSubmitting: string;
+  customerTipsNoLoginNote: string;
+  customerTipsSuccess: string;
+  customerTipsErrorValidation: string;
+  customerTipsErrorGeneric: string;
+  customerTipsSetupNote: string;
+  customerTipsLoading: string;
   portInfoTitle: string;
   centerDistLabel: string;
   transferLabel: string;
@@ -124,6 +144,31 @@ const de: Dict = {
   navHistory: 'Geschichte & Regeln',
   navReviews: 'Bewertungen',
   navCruises: 'Reedereien',
+  navCustomerTips: 'Kunden-Tipps',
+  navAdmin: 'Admin',
+  customerTipsTitle: 'Kunden-Tipps zu diesem Hafen',
+  customerTipsIntro:
+    'Teilen Sie Ihre eigenen Erfahrungen und Geheimtipps direkt mit anderen Kreuzfahrt-Gästen – ganz ohne Anmeldung.',
+  customerTipsEmpty: 'Noch keine freigegebenen Kunden-Tipps für diesen Hafen. Schreiben Sie den ersten Tipp!',
+  customerTipsSlots: (used, max) => `${used} / ${max} Tipps veröffentlicht`,
+  customerTipsFullNote:
+    'Aktuell sind bereits 3 von 3 Tipp-Plätzen für diesen Hafen belegt. Sie können dennoch einen Tipp einreichen – der Webadmin kann ihn nach Prüfung im Austausch freigeben.',
+  customerTipsFormTitle: 'Eigenen Hafen-Tipp einreichen',
+  customerTipsNameLabel: 'Ihr Name oder Vorname',
+  customerTipsNamePlaceholder: 'z. B. Sabine M.',
+  customerTipsTextLabel: 'Ihr Tipp zum Hafen (10–600 Zeichen)',
+  customerTipsTextPlaceholder: 'z. B. Beste Uhrzeit für den Ausflug, ruhiger Aussichtspunkt, Café-Empfehlung …',
+  customerTipsSubmit: 'Tipp unverbindlich absenden',
+  customerTipsSubmitting: 'Wird übermittelt …',
+  customerTipsNoLoginNote:
+    'Ohne Anmeldung. Ihr Tipp wird vor der Veröffentlichung vom Webadmin geprüft und freigegeben (max. 3 Tipps je Hafen).',
+  customerTipsSuccess:
+    'Vielen Dank für Ihren Tipp! Er wurde gespeichert und erscheint auf dieser Seite, sobald der Webadmin ihn freigegeben hat.',
+  customerTipsErrorValidation: 'Bitte geben Sie einen Namen (mind. 2 Zeichen) und einen Tipp (10–600 Zeichen) ein.',
+  customerTipsErrorGeneric: 'Der Tipp konnte aktuell nicht übermittelt werden. Bitte versuchen Sie es später erneut.',
+  customerTipsSetupNote:
+    'Die Kunden-Tipps-Funktion wird gerade vom Webadmin aktiviert. Schauen Sie in Kürze wieder vorbei!',
+  customerTipsLoading: 'Kunden-Tipps werden geladen …',
   portInfoTitle: 'Hafen-Infos, Transfer & Wissenswertes',
   centerDistLabel: 'Entfernung zum Zentrum',
   transferLabel: 'Transfer & Shuttle',
@@ -240,6 +285,7 @@ const de: Dict = {
   regions: {
     mediterranean: 'Mittelmeer & Südeuropa',
     'northern-europe': 'Nordeuropa',
+    'norwegian-fjords': 'Norwegische Fjorde',
     'north-america': 'Nordamerika',
     caribbean: 'Karibik & Florida',
     'asia-pacific': 'Asien & Pazifik',
@@ -273,6 +319,31 @@ const en: Dict = {
   navHistory: 'History & Rules',
   navReviews: 'Reviews',
   navCruises: 'Cruise lines',
+  navCustomerTips: 'Traveller tips',
+  navAdmin: 'Admin',
+  customerTipsTitle: 'Traveller tips for this port',
+  customerTipsIntro:
+    'Share your own port experiences and insider tips directly with fellow cruise guests – no sign-up required.',
+  customerTipsEmpty: 'No published traveller tips for this port yet. Be the first to share a tip!',
+  customerTipsSlots: (used, max) => `${used} / ${max} tips published`,
+  customerTipsFullNote:
+    'All 3 of 3 published tip slots for this port are currently filled. You can still submit a tip – the web admin can review and publish it in place of an older one.',
+  customerTipsFormTitle: 'Submit your port tip',
+  customerTipsNameLabel: 'Your name or first name',
+  customerTipsNamePlaceholder: 'e.g. Sarah M.',
+  customerTipsTextLabel: 'Your tip for this port (10–600 characters)',
+  customerTipsTextPlaceholder: 'e.g. Best time for the excursion, quiet viewpoint, café recommendation …',
+  customerTipsSubmit: 'Submit tip',
+  customerTipsSubmitting: 'Submitting …',
+  customerTipsNoLoginNote:
+    'No login required. Your tip will be reviewed and approved by the web admin before publication (max. 3 tips per port).',
+  customerTipsSuccess:
+    'Thank you for your tip! It has been saved and will appear on this page once approved by the web admin.',
+  customerTipsErrorValidation: 'Please enter your name (at least 2 characters) and a tip (10–600 characters).',
+  customerTipsErrorGeneric: 'Your tip could not be submitted right now. Please try again later.',
+  customerTipsSetupNote:
+    'The traveller tips feature is currently being activated by the web admin. Please check back soon!',
+  customerTipsLoading: 'Loading traveller tips …',
   portInfoTitle: 'Port info, transfer & practical facts',
   centerDistLabel: 'Distance to city centre',
   transferLabel: 'Transfer & shuttle',
@@ -389,6 +460,7 @@ const en: Dict = {
   regions: {
     mediterranean: 'Mediterranean & Southern Europe',
     'northern-europe': 'Northern Europe',
+    'norwegian-fjords': 'Norwegian Fjords',
     'north-america': 'North America',
     caribbean: 'Caribbean & Florida',
     'asia-pacific': 'Asia & Pacific',
@@ -423,6 +495,7 @@ const fr: Dict = {
   navHistory: 'Histoire & Règles',
   navReviews: 'Avis',
   navCruises: 'Compagnies',
+  navCustomerTips: 'Conseils voyageurs',
   portInfoTitle: 'Infos pratiques, transfert et FAQ du port',
   centerDistLabel: 'Distance du centre-ville',
   transferLabel: 'Transfert et navette',
@@ -535,6 +608,7 @@ const fr: Dict = {
   regions: {
     mediterranean: 'Méditerranée et Europe du Sud',
     'northern-europe': 'Europe du Nord',
+    'norwegian-fjords': 'Fjords norvégiens',
     'north-america': 'Amérique du Nord',
     caribbean: 'Caraïbes et Floride',
     'asia-pacific': 'Asie et Pacifique',
@@ -563,6 +637,7 @@ const es: Dict = {
   navHistory: 'Historia & Normas',
   navReviews: 'Reseñas',
   navCruises: 'Navieras',
+  navCustomerTips: 'Consejos de viajeros',
   portInfoTitle: 'Información práctica, traslados y FAQ del puerto',
   centerDistLabel: 'Distancia al centro',
   transferLabel: 'Traslado y lanzadera',
@@ -676,6 +751,7 @@ const es: Dict = {
   regions: {
     mediterranean: 'Mediterráneo y sur de Europa',
     'northern-europe': 'Norte de Europa',
+    'norwegian-fjords': 'Fiordos noruegos',
     'north-america': 'Norteamérica',
     caribbean: 'Caribe y Florida',
     'asia-pacific': 'Asia y Pacífico',
@@ -704,6 +780,7 @@ const zh: Dict = {
   navHistory: '历史 & 礼仪',
   navReviews: '评价',
   navCruises: '邮轮公司',
+  navCustomerTips: '游客贴士',
   portInfoTitle: '港口实用信息、接驳与常见问题',
   centerDistLabel: '距市中心距离',
   transferLabel: '接驳与交通',
@@ -815,6 +892,7 @@ const zh: Dict = {
   regions: {
     mediterranean: '地中海与南欧',
     'northern-europe': '北欧',
+    'norwegian-fjords': '挪威峡湾',
     'north-america': '北美',
     caribbean: '加勒比与佛罗里达',
     'asia-pacific': '亚太',
@@ -843,6 +921,7 @@ const ja: Dict = {
   navHistory: '歴史 & マナー',
   navReviews: 'クチコミ',
   navCruises: '船会社',
+  navCustomerTips: '旅行者のヒント',
   portInfoTitle: '港の基本情報・アクセス・よくある質問',
   centerDistLabel: '中心部までの距離',
   transferLabel: 'シャトル・移動手段',
@@ -956,6 +1035,7 @@ const ja: Dict = {
   regions: {
     mediterranean: '地中海・南欧',
     'northern-europe': '北欧',
+    'norwegian-fjords': 'ノルウェー・フィヨルド',
     'north-america': '北米',
     caribbean: 'カリブ海・フロリダ',
     'asia-pacific': 'アジア・太平洋',
@@ -984,6 +1064,7 @@ const ru: Dict = {
   navHistory: 'История и правила',
   navReviews: 'Отзывы',
   navCruises: 'Круизные компании',
+  navCustomerTips: 'Советы туристов',
   portInfoTitle: 'Полезная информация о порте, трансфер и FAQ',
   centerDistLabel: 'Расстояние до центра',
   transferLabel: 'Трансфер и шаттл',
@@ -1098,6 +1179,7 @@ const ru: Dict = {
   regions: {
     mediterranean: 'Средиземноморье и Южная Европа',
     'northern-europe': 'Северная Европа',
+    'norwegian-fjords': 'Норвежские фьорды',
     'north-america': 'Северная Америка',
     caribbean: 'Карибы и Флорида',
     'asia-pacific': 'Азия и Тихий океан',

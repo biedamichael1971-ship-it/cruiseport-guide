@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 const REGION_ORDER: RegionKey[] = [
   'mediterranean',
   'northern-europe',
+  'norwegian-fjords',
   'north-america',
   'caribbean',
   'asia-pacific',
